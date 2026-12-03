@@ -4,6 +4,23 @@ import { BLOOM_LAYER, Post } from "./post.js";
 
 export const FOV = 40;
 
+// Supermuestreo: en pantallas de densidad 1 (monitores 1080p) el canvas se dibuja a 1.5×
+// y el navegador lo reduce, así los bordes de las letras y piezas 3D salen limpios. Solo
+// con GPU dedicada y con un tope de píxeles por cuadro (1080p a 1.5×), para no castigar
+// gráficos integrados ni monitores grandes.
+const SS_PIXELS = 1920 * 1080 * 2.25;
+const DEDICATED_GPU = /nvidia|geforce|quadro|rtx|gtx|radeon\s*(rx|pro)|apple m\d/i;
+// El grano de película se aplica más fino: a plena intensidad ensucia los bordes del 3D.
+const GRAIN = 0.6;
+
+function gpuName(gl) {
+  // Chrome oculta el nombre en RENDERER ("WebKit WebGL"); Firefox y Safari no.
+  const plain = String(gl.getParameter(gl.RENDERER) || "");
+  if (!/^(webkit|mozilla)\b/i.test(plain)) return plain;
+  const ext = gl.getExtension("WEBGL_debug_renderer_info");
+  return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : plain;
+}
+
 /**
  * Iluminación de un capítulo. Todos usan la misma estructura (cielo/suelo + llave +
  * contraluz) para poder mezclarla entre capítulos sin cambiar el número de luces.
@@ -47,6 +64,7 @@ export class Stage {
       stencil: true,
       powerPreference: "high-performance",
     });
+    this.supersample = !mobile && DEDICATED_GPU.test(gpuName(this.renderer.getContext()));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -107,6 +125,7 @@ export class Stage {
     this.width = w;
     this.height = h;
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, this.maxPR);
+    if (this.supersample) this.pixelRatio = Math.max(this.pixelRatio, Math.min(1.5, Math.sqrt(SS_PIXELS / (w * h))));
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -192,7 +211,7 @@ export class Stage {
   render(dt, time, fx) {
     if (this.post) {
       this.post.uniforms.uVignette.value = fx.vignette;
-      this.post.uniforms.uGrain.value = fx.grain;
+      this.post.uniforms.uGrain.value = fx.grain * GRAIN;
       this.post.render(dt, time, fx.bloom);
     } else {
       this.renderer.render(this.scene, this.camera);

@@ -78,7 +78,7 @@ export async function startWorld({ pointer, skipIntro = false }) {
   track.setAttribute("aria-hidden", "true");
   worldEls.at(-1).after(track);
 
-  const dom = new DomWorld(stage);
+  const dom = new DomWorld(stage, dir.rig);
   const hud = new Hud();
   const envKeys = [];
   const anchors = new Map([["inicio", 0]]);
@@ -256,6 +256,7 @@ export async function startWorld({ pointer, skipIntro = false }) {
 
   window.addEventListener("resize", () => {
     stage.resize();
+    dom.resize();
     setLineResolution(window.innerWidth, window.innerHeight);
   });
 

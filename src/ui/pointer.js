@@ -1,10 +1,10 @@
 import { gsap } from "gsap";
 
-const INTERACTIVE = "a, button, input, select, textarea, label, [data-tilt]";
+const INTERACTIVE = "a, button, input, select, textarea, label, [data-lift]";
 
 /**
  * Puntero: posición normalizada para el parallax de cámara, halo naranja sobre
- * elementos interactivos, botones magnéticos y tilt en tarjetas de paquete.
+ * elementos interactivos, botones magnéticos y tarjetas de paquete que se acercan.
  */
 export function initPointer({ motion = true } = {}) {
   const pointer = { x: 0, y: 0, nx: 0, ny: 0 };
@@ -54,25 +54,13 @@ export function initPointer({ motion = true } = {}) {
       { passive: true },
     );
 
-    // Tilt 3D en tarjetas con data-tilt (paquetes).
+    // Tarjetas con data-lift (paquetes): se acercan mientras el mouse está encima.
     document.addEventListener(
       "pointermove",
       (e) => {
-        const card = e.target instanceof Element ? e.target.closest("[data-tilt]") : null;
-        document.querySelectorAll("[data-tilt].is-tilted").forEach((c) => {
-          if (c !== card) {
-            c.classList.remove("is-tilted");
-            c.style.setProperty("--tx", "0deg");
-            c.style.setProperty("--ty", "0deg");
-          }
-        });
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        card.classList.add("is-tilted");
-        card.style.setProperty("--tx", `${(-py * 8).toFixed(2)}deg`);
-        card.style.setProperty("--ty", `${(px * 10).toFixed(2)}deg`);
+        const card = e.target instanceof Element ? e.target.closest("[data-lift]") : null;
+        document.querySelectorAll("[data-lift].is-lifted").forEach((c) => c !== card && c.classList.remove("is-lifted"));
+        card?.classList.add("is-lifted");
       },
       { passive: true },
     );

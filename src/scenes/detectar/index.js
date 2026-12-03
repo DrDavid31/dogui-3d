@@ -111,9 +111,9 @@ export const detectar = {
     // Tarjetas de hallazgo que se ensamblan al entrar.
     const fInt = F("c1-intro");
     const findPoses = [
-      { x: -60, y: 240, z: 200, ry: 8, rz: 2 },
-      { x: 560, y: 290, z: 160, ry: -16, rz: -2 },
-      { x: 560, y: -290, z: 120, ry: -12 },
+      { x: -60, y: 240, z: 200 },
+      { x: 560, y: 290, z: 160 },
+      { x: 560, y: -290, z: 120 },
     ];
     this.findPoses = findPoses;
     const wi = W("c1-intro", { pre: 0.3 });
@@ -131,39 +131,45 @@ export const detectar = {
     hud.add(q('[data-hud="tem-head"]'), { show: W("c1-tem") });
     dom.add(q('[data-o="tem-aside"]'), {
       anchor: F("c1-tem"),
-      pose: { x: 400, y: 70, z: 0, ry: -12 },
+      pose: { x: 400, y: 70, z: 0 },
       show: W("c1-tem"),
       from: { x: 160, z: 400, ry: -30, o: 0 },
     });
 
-    // Qué monitoreamos: chips en órbita alrededor del grafo.
+    // Qué monitoreamos: título arriba a la izquierda (sobre el globo se encimaba con
+    // sus puntos) y chips sobre el anillo que rodea al globo. Repartidos a la misma
+    // distancia y con el anillo inclinado lo suficiente, nunca se tapan entre sí. La
+    // parte de atrás del anillo pasa por arriba del globo (la zona sin puntos) y ahí los
+    // chips se ven en gris (.is-behind), sin transparencia para que no se cruce el mapa.
     const wm = W("c1-monitor");
-    dom.add(q('[data-o="tem-monitor-title"]'), {
-      // En el encuadre, no en el mundo: sobre el globo quedaba fuera de la pantalla.
-      anchor: F("c1-monitor"),
-      pose: { x: 0, y: 345, z: 0 },
-      show: wm,
-      from: { y: 40, o: 0 },
-    });
+    hud.add(q('[data-hud="tem-monitor"]'), { show: wm });
     const monitorN = exposicion.monitor.items.length;
-    this.orbit = { R: 760, tilt: deg(14), n: monitorN };
+    this.orbit = { R: 760, tilt: deg(-28), n: monitorN };
     for (let i = 0; i < monitorN; i++) {
       const phase = (i / monitorN) * Math.PI * 2;
-      const lift = ((i % 3) - 1) * 70;
       dom.add(q(`[data-o="tem-mon-${i}"]`), {
-        world: (t) => orbitMatrix(this.GLOBE, this.orbit, phase, lift, t, ctx.clock()),
+        world: (t) => orbitMatrix(this.GLOBE, this.orbit, phase, t, ctx.clock()),
         billboard: true,
         show: [wm[0] + i * 3, wm[1] + i * 2, wm[2], wm[3]],
         from: { o: 0 },
+        live: (t, pose, it) => {
+          // Detrás del globo: z < 0 (con margen para que no parpadee en el borde).
+          const z = Math.sin(orbitAngle(phase, t, ctx.clock()));
+          const behind = it.behind ? z < -0.1 : z < -0.2;
+          if (behind !== it.behind) {
+            it.behind = behind;
+            it.el.classList.toggle("is-behind", behind);
+          }
+        },
       });
     }
 
     const fd = F("c1-deliver");
     const wd = W("c1-deliver");
-    dom.add(q('[data-o="tem-product"]'), { anchor: fd, pose: { x: -290, y: 0, z: 40, ry: 10 }, show: wd, from: { x: -200, z: 400, ry: 35, o: 0 } });
-    dom.add(q('[data-o="tem-deliver"]'), { anchor: fd, pose: { x: 330, y: 10, z: 60, ry: -10 }, show: [wd[0] + 8, wd[1] + 8, wd[2], wd[3]], from: { x: 200, z: 400, ry: -35, o: 0 } });
+    dom.add(q('[data-o="tem-product"]'), { anchor: fd, pose: { x: -290, y: 0, z: 40 }, show: wd, from: { x: -200, z: 400, ry: 35, o: 0 } });
+    dom.add(q('[data-o="tem-deliver"]'), { anchor: fd, pose: { x: 330, y: 10, z: 60 }, show: [wd[0] + 8, wd[1] + 8, wd[2], wd[3]], from: { x: 200, z: 400, ry: -35, o: 0 } });
 
-    // Proceso 01–05 en fila, con perspectiva.
+    // Proceso 01–05 en fila, con profundidad escalonada.
     const ff = F("c1-flow");
     const wf = W("c1-flow");
     hud.add(q('[data-hud="tem-flow"]'), { show: wf });
@@ -171,9 +177,9 @@ export const detectar = {
       dom.add(q(`[data-o="tem-step-${i}"]`), {
         anchor: ff,
         // Casi a la misma profundidad: antes la 4 y la 5 se encimaban y se leían chicas.
-        pose: { x: -580 + i * 290, y: 26 - i * 8, z: -30 + i * 34, ry: -12, s: 1.06 },
+        pose: { x: -580 + i * 290, y: 26 - i * 8, z: -30 + i * 34, s: 1.06 },
         show: [wf[0] + i * 7, wf[1] + i * 7, wf[2] + i * 3, wf[3] + i * 3],
-        from: { y: -260, z: 300, rx: -30, o: 0 },
+        from: { y: -260, z: 300, rx: -30, ry: -20, o: 0 },
       });
     }
 
@@ -181,9 +187,9 @@ export const detectar = {
     const fp = F("c1-plans");
     const wp = W("c1-plans");
     [
-      { x: -370, y: 10, z: 170, ry: 12 },
-      { x: 0, y: 20, z: -60, ry: 0 },
-      { x: 370, y: 10, z: 170, ry: -12 },
+      { x: -370, y: 10, z: 170 },
+      { x: 0, y: 20, z: -60 },
+      { x: 370, y: 10, z: 170 },
     ].forEach((pose, i) =>
       dom.add(q(`[data-o="tem-plan-${i}"]`), { anchor: fp, pose, show: [wp[0] + i * 8, wp[1] + i * 8, wp[2], wp[3]], from: { y: -200, z: 500, rx: -20, o: 0 } }),
     );
@@ -192,7 +198,7 @@ export const detectar = {
     const fy = F("c1-pyme");
     const wy = W("c1-pyme");
     hud.add(q('[data-hud="pyme-head"]'), { show: wy });
-    dom.add(q('[data-o="pyme-hero"]'), { anchor: fy, pose: { x: 505, y: 40, z: 40, ry: -16, s: 0.9 }, show: [wy[0] + 10, wy[1] + 10, wy[2], wy[3]], from: { x: 200, z: 400, ry: -40, o: 0 } });
+    dom.add(q('[data-o="pyme-hero"]'), { anchor: fy, pose: { x: 505, y: 40, z: 40, s: 0.9 }, show: [wy[0] + 10, wy[1] + 10, wy[2], wy[3]], from: { x: 200, z: 400, ry: -40, o: 0 } });
 
     // Chat en la pantalla del teléfono: visible desde PyME hasta el último cluster.
     const phoneScreen = new THREE.Matrix4().compose(PHONE.clone().add(new THREE.Vector3(0, 0, 21).applyQuaternion(phoneQuat)), phoneQuat, new THREE.Vector3(1, 1, 1));
@@ -216,7 +222,7 @@ export const detectar = {
         const row = Math.floor(i / 2);
         dom.add(q(`[data-o="pyme-${ci}-${i}"]`), {
           anchor: f,
-          pose: { x: cx + (col ? 156 : -156), y: cy + (row ? -165 : 158), z: col * 40 + row * 30, ry: col ? -6 : 6 },
+          pose: { x: cx + (col ? 156 : -156), y: cy + (row ? -165 : 158), z: col * 40 + row * 30 },
           show: [w[0] + i * 6, w[1] + i * 6, w[2], w[3]],
           from: { x: col ? 220 : -220, z: 460, ry: col ? -40 : 40, o: 0 },
         });
@@ -226,7 +232,7 @@ export const detectar = {
     // Paquete fuerte + 5 paquetes PyME.
     const fk = F("c1-pkg");
     const wk = W("c1-pkg");
-    dom.add(q('[data-o="pyme-focus"]'), { anchor: fk, pose: { x: -440, y: 0, z: 0, ry: 12 }, show: wk, from: { x: -200, z: 400, o: 0 } });
+    dom.add(q('[data-o="pyme-focus"]'), { anchor: fk, pose: { x: -440, y: 0, z: 0 }, show: wk, from: { x: -200, z: 400, ry: 30, o: 0 } });
     const pkgPoses = [
       { x: -60, y: 160 },
       { x: 205, y: 160 },
@@ -237,7 +243,7 @@ export const detectar = {
     pkgPoses.forEach((p, i) =>
       dom.add(q(`[data-o="pyme-pkg-${i}"]`), {
         anchor: fk,
-        pose: { ...p, z: i * 20, ry: -8 },
+        pose: { ...p, z: i * 20 },
         show: [wk[0] + i * 6, wk[1] + i * 6, wk[2], wk[3]],
         from: { y: p.y - 200, z: 500, rx: -25, o: 0 },
       }),
@@ -247,18 +253,18 @@ export const detectar = {
     const fa = F("c1-aw");
     const wa = W("c1-aw");
     hud.add(q('[data-hud="aw-head"]'), { show: wa });
-    dom.add(q('[data-o="aw-sum-0"]'), { anchor: fa, pose: { x: 360, y: 0, z: 0, ry: -12 }, show: [wa[0] + 10, wa[1] + 10, wa[2], wa[3]], from: { x: 220, z: 400, ry: -40, o: 0 } });
+    dom.add(q('[data-o="aw-sum-0"]'), { anchor: fa, pose: { x: 360, y: 0, z: 0 }, show: [wa[0] + 10, wa[1] + 10, wa[2], wa[3]], from: { x: 220, z: 400, ry: -40, o: 0 } });
     const fs = F("c1-aw-sum");
     const ws = W("c1-aw-sum");
-    dom.add(q('[data-o="aw-sum-1"]'), { anchor: fs, pose: { x: -240, y: 20, z: -120, ry: 10, s: 1.08 }, show: ws, from: { x: -200, z: 400, ry: 35, o: 0 } });
-    dom.add(q('[data-o="aw-sum-2"]'), { anchor: fs, pose: { x: 240, y: 0, z: -120, ry: -10, s: 1.08 }, show: [ws[0] + 8, ws[1] + 8, ws[2], ws[3]], from: { x: 200, z: 400, ry: -35, o: 0 } });
+    dom.add(q('[data-o="aw-sum-1"]'), { anchor: fs, pose: { x: -240, y: 20, z: -120, s: 1.08 }, show: ws, from: { x: -200, z: 400, ry: 35, o: 0 } });
+    dom.add(q('[data-o="aw-sum-2"]'), { anchor: fs, pose: { x: 240, y: 0, z: -120, s: 1.08 }, show: [ws[0] + 8, ws[1] + 8, ws[2], ws[3]], from: { x: 200, z: 400, ry: -35, o: 0 } });
 
     const fap = F("c1-aw-plans");
     const wap = W("c1-aw-plans");
     [
-      { x: -370, y: 0, z: 160, ry: 12 },
-      { x: 0, y: 10, z: -60, ry: 0 },
-      { x: 370, y: 0, z: 160, ry: -12 },
+      { x: -370, y: 0, z: 160 },
+      { x: 0, y: 10, z: -60 },
+      { x: 370, y: 0, z: 160 },
     ].forEach((pose, i) =>
       dom.add(q(`[data-o="aw-plan-${i}"]`), { anchor: fap, pose, show: [wap[0] + i * 8, wap[1] + i * 8, wap[2], wap[3]], from: { y: -200, z: 500, rx: -20, o: 0 } }),
     );
@@ -271,9 +277,9 @@ export const detectar = {
       const row = Math.floor(i / 2);
       dom.add(q(`[data-o="aw-map-${i}"]`), {
         anchor: fw,
-        pose: { x: 150 + col * 290, y: 150 - row * 120, z: col * 50, ry: -10 },
+        pose: { x: 150 + col * 290, y: 150 - row * 120, z: col * 50 },
         show: [ww[0] + i * 5, ww[1] + i * 5, ww[2], ww[3]],
-        from: { x: 160, z: 300, o: 0 },
+        from: { x: 160, z: 300, ry: -30, o: 0 },
       });
     });
 
@@ -285,7 +291,7 @@ export const detectar = {
     for (let i = 0; i < 10; i++) {
       const col = i % 5;
       const row = Math.floor(i / 5);
-      const final = { x: -500 + col * 250, y: row ? -150 : 140, z: Math.abs(col - 2) * 40, rz: 0, ry: (2 - col) * 5 };
+      const final = { x: -500 + col * 250, y: row ? -150 : 140, z: Math.abs(col - 2) * 40 };
       dom.add(q(`[data-o="aw-course-${i}"]`), {
         anchor: fc,
         pose: { ...final },
@@ -299,7 +305,6 @@ export const detectar = {
           pose.y = THREE.MathUtils.lerp(-40 - Math.abs(i - 4.5) * 6, final.y, k);
           pose.z = THREE.MathUtils.lerp(120 - i * 6, final.z, k);
           pose.rz = THREE.MathUtils.lerp(-spread, 0, k);
-          pose.ry = THREE.MathUtils.lerp(0, final.ry, k);
         },
       });
     }
@@ -331,10 +336,12 @@ export const detectar = {
 };
 
 const tmpM = new THREE.Matrix4();
-function orbitMatrix(G, orbit, phase, lift, t, clock) {
-  const a = phase + clock * 0.07 + t * 0.006;
+const orbitAngle = (phase, t, clock) => phase + clock * 0.07 + t * 0.006;
+
+function orbitMatrix(G, orbit, phase, t, clock) {
+  const a = orbitAngle(phase, t, clock);
   const x = Math.cos(a) * orbit.R;
   const z = Math.sin(a) * orbit.R * 0.36;
-  const y = lift + Math.sin(a) * Math.sin(orbit.tilt) * orbit.R * 0.5;
+  const y = Math.sin(a) * Math.sin(orbit.tilt) * orbit.R * 0.5;
   return tmpM.makeTranslation(G.x + x, G.y + y, G.z + z);
 }

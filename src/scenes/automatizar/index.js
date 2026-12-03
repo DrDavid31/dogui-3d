@@ -90,8 +90,8 @@ export const automatizar = {
 
     // CIDSI: consola + anillo PDCA; después las cuatro capacidades.
     hud.add(q('[data-hud="sgsi-head"]'), { show: W("c3-sgsi") });
-    dom.add(q('[data-o="sgsi-console"]'), { anchor: F("c3-sgsi"), pose: { x: 380, y: -30, z: 0, ry: -10 }, show: shift(W("c3-sgsi"), 8), from: { x: 200, z: 420, ry: -30, o: 0 } });
-    sgsi.capabilities.forEach((_, i) => card(`sgsi-cap-${i}`, "c3-sgsi-cap", { x: -495 + i * 330, y: i % 2 ? -20 : 20, z: i % 2 ? 60 : 0, ry: (1.5 - i) * 4, s: 0.96 }, i * 6));
+    dom.add(q('[data-o="sgsi-console"]'), { anchor: F("c3-sgsi"), pose: { x: 380, y: -30, z: 0 }, show: shift(W("c3-sgsi"), 8), from: { x: 200, z: 420, ry: -30, o: 0 } });
+    sgsi.capabilities.forEach((_, i) => card(`sgsi-cap-${i}`, "c3-sgsi-cap", { x: -495 + i * 330, y: i % 2 ? -20 : 20, z: i % 2 ? 60 : 0, s: 0.96 }, i * 6));
 
     // Software DOGUI: cuatro grupos pasan volando junto a la cámara.
     hud.add(q('[data-hud="saas-head"]'), { show: W("c3-saas") });
@@ -101,7 +101,7 @@ export const automatizar = {
       const n = cl.items.length;
       cl.items.forEach((_, i) => {
         const x = (i - (n - 1) / 2) * 320;
-        card(`saas-${ci}-${i}`, id, { x, y: -10, z: Math.abs(i - (n - 1) / 2) * 60, ry: ((n - 1) / 2 - i) * 6, s: 0.94 }, i * 4, { z: 1600, o: 0 }, { z: -1100, x: x * 1.6, o: 0 });
+        card(`saas-${ci}-${i}`, id, { x, y: -10, z: Math.abs(i - (n - 1) / 2) * 60, s: 0.94 }, i * 4, { z: 1600, ry: ((n - 1) / 2 - i) * 10, o: 0 }, { z: -1100, x: x * 1.6, o: 0 });
       });
     });
 

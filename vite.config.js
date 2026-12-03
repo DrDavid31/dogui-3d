@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
-import { renderApp, renderChrome, renderLegal, renderChecklist } from "./src/content/render.js";
+import { renderApp, renderChrome, renderLegal, renderChecklist, typeset } from "./src/content/render.js";
 import { site } from "./src/content/content.js";
 import { notFoundPage, htaccess } from "./scripts/server-files.mjs";
 
@@ -30,13 +30,13 @@ function contentHtml() {
         const kind = PAGES[page];
         const chrome = renderChrome({ base, home: base });
         const main = kind === "checklist" ? renderChecklist({ base }) : renderLegal({ base, kind });
-        return html.replace("<!--app-chrome-->", chrome.header).replace("<!--legal-main-->", main).replace("<!--app-footer-->", chrome.footer);
+        return html.replace("<!--app-chrome-->", chrome.header).replace("<!--legal-main-->", typeset(main)).replace("<!--app-footer-->", chrome.footer);
       }
       const app = renderApp({ base });
       const chrome = renderChrome({ base });
       return html
         .replace("<!--app-chrome-->", chrome.header + chrome.chapters)
-        .replace("<!--app-main-->", app.hero + app.detectar + app.responder + app.automatizar + app.contacto + app.recursos)
+        .replace("<!--app-main-->", typeset(app.hero + app.detectar + app.responder + app.automatizar + app.contacto + app.recursos))
         .replace("<!--app-footer-->", chrome.footer);
     },
     // robots.txt, sitemap.xml y security.txt con la URL de este despliegue.

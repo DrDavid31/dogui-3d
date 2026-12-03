@@ -113,6 +113,18 @@ textarea {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.03em;
+  /* El espacio de Plus Jakarta Sans es angosto: con el tracking cerrado las palabras se
+     juntaban ("Blue Team y hardening"). */
+  word-spacing: 0.06em;
+}
+
+/* Puntuación en títulos (render.js → typeset): pegada a la palabra anterior. */
+.pt {
+  margin-left: -0.08em;
+}
+
+.pt-o {
+  margin-right: -0.08em;
 }
 
 .h-hero {
@@ -220,7 +232,6 @@ textarea {
     border-color 0.25s var(--ease-out),
     color 0.25s var(--ease-out),
     box-shadow 0.25s var(--ease-out);
-  will-change: transform;
 }
 
 .btn__arrow {
@@ -774,13 +785,6 @@ textarea {
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
-}
-
-.orbit__title {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
 }
 
 .chip--orbit {

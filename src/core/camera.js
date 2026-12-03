@@ -25,6 +25,8 @@ export class CameraRig {
     this.parallax = new THREE.Vector2();
     this.parallaxAmount = 1;
     this.roll = 0;
+    // Orientación de la cámara antes del parallax del mouse (la usa DomWorld).
+    this.baseQuat = new THREE.Quaternion();
     this._m = new THREE.Matrix4();
     this._q = new THREE.Quaternion();
   }
@@ -66,6 +68,7 @@ export class CameraRig {
     cam.position.copy(this.pos).addScaledVector(this.dir, -back);
     cam.up.copy(UP);
     cam.lookAt(this.target);
+    this.baseQuat.copy(cam.quaternion);
 
     // Parallax sutil con el mouse (±2°).
     this.parallax.lerp(pointer, 0.06);

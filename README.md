@@ -150,7 +150,7 @@ src/
     automatizar/           Capítulo 03: hiperespacio, SOAR, catálogo, CIDSI, software, logo.
     contacto/              Capítulo 04: paquetes, cierre con logo y formulario.
     shared/                Materiales, luces por capítulo y modelos (cyber.js, ops.js).
-  ui/                      Menú, formulario (API + mailto), cursor, magnéticos, tilt.
+  ui/                      Menú, formulario (API + mailto), cursor, magnéticos, tarjetas que se acercan.
   styles/                  tokens, base, flow (estático), world (3D), ui.
 public/
   assets/                  Logos oficiales, favicons, og-dogui.png, icons.svg.
@@ -178,10 +178,25 @@ scripts/
   lo que ofrecemos» abre el mapa de servicios del menú, desde donde se salta a cualquiera.
 - **Estaciones.** Cada escena declara estaciones de cámara (dónde se lee y cuánto dura el
   viaje). El director arma la `CatmullRomCurve3` y reparte los tiempos.
-- **Tarjetas HTML en 3D.** Las tarjetas son el mismo HTML del sitio; `dom3d.js` les aplica
-  `perspective() matrix3d()` con la cámara de Three.js. Se ven nítidas y siguen siendo
-  seleccionables, indexables y navegables con teclado (al enfocar una, la cámara viaja a
-  ella).
+- **Tarjetas HTML en 3D.** Las tarjetas son el mismo HTML del sitio; `dom3d.js` las
+  proyecta con la cámara de Three.js y siguen siendo seleccionables, indexables y navegables
+  con teclado (al enfocar una, la cámara viaja a ella).
+- **Texto nítido.** Con `perspective() matrix3d()` Chrome rasteriza el elemento a escala 1 y
+  luego lo estira: el texto sale borroso (sobre todo en monitores 1080p al 100 %). Por eso
+  `dom3d.js` usa una transformación 2D equivalente (`matrix()`) cuando el plano está de frente
+  a la cámara, y perspectiva solo mientras gira (entradas, salidas, viajes). Reglas al agregar
+  tarjetas: la `pose` de lectura no lleva `rx`/`ry`/`rz` (el giro va en `from`/`to`), y los
+  efectos al pasar el mouse no inclinan la tarjeta (los paquetes se acercan, `data-lift`). El
+  parallax del mouse les llega como desplazamiento, no como giro. Solo el chat del teléfono y
+  la consola en la toma inicial de la laptop van en perspectiva al leerse: están pegados a un
+  modelo 3D inclinado.
+- **Tipografía de títulos.** En Plus Jakarta Sans ExtraBold el punto, la coma y los dos puntos
+  traen aire a la izquierda («ataque .»): `typeset()` (`render.js`) los envuelve en `.pt` al
+  generar el HTML y `base.css` los acerca; los títulos llevan además un poco de
+  `word-spacing`.
+- **Canvas en monitores 1080p.** Con GPU dedicada, el canvas se dibuja a 1.5× aunque la
+  pantalla sea de densidad 1 (bordes 3D más limpios), con tope de 1080p × 1.5 en píxeles por
+  cuadro; con gráficos integrados se queda en 1×.
 - **Marca.** Naranja único `--dogui-orange: #FF6B00`, tomado del `fill` del SVG del logo.
   El logo 2D usa `logo-lockup-dark.svg` y `logo-mark-small-dark.svg` sin cambios; el logo
   3D se genera de ese mismo SVG (cada trazo con su color original, solo profundidad y

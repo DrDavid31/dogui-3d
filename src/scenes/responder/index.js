@@ -100,7 +100,7 @@ export const responder = {
     servicios.items.forEach((_, i) => {
       const id = i < 4 ? "c2-svc-a" : "c2-svc-b";
       const k = i % 4;
-      card(`svc-${i}`, id, { x: row4[k], y: k % 2 ? -14 : 14, z: k % 2 ? 90 : 0, ry: (1.5 - k) * 4, s: 0.94 }, k * 6, { x: (k - 1.5) * 120, z: 520, ry: (k - 1.5) * -18, o: 0 });
+      card(`svc-${i}`, id, { x: row4[k], y: k % 2 ? -14 : 14, z: k % 2 ? 90 : 0, s: 0.94 }, k * 6, { x: (k - 1.5) * 120, z: 520, ry: (k - 1.5) * -18, o: 0 });
     });
 
     // SOC: consola grande + satélites conectados por luz.
@@ -136,24 +136,24 @@ export const responder = {
       { x: 470, y: -165, z: 60 },
     ];
     metodo.steps.forEach((_, i) => {
-      card(`method-${i}`, "c2-method", { ...this.methodPoses[i], ry: -8, s: 0.92 }, i * 5);
+      card(`method-${i}`, "c2-method", { ...this.methodPoses[i], s: 0.92 }, i * 5);
       this.methodLit.push({ el: q(`[data-o="method-${i}"]`), t: methodT.t - 14 + i * 11 });
     });
     void wmeth;
 
     // vCISO.
     hud.add(q('[data-hud="vciso-head"]'), { show: W("c2-vciso") });
-    card("vciso-aside", "c2-vciso", { x: 420, y: 60, z: 0, ry: -12 }, 8, { x: 200, z: 420, ry: -40, o: 0 });
-    card("vciso-problem", "c2-vciso-prob", { x: -300, y: 10, z: 0, ry: 8 }, 0, { x: -200, z: 420, ry: 30, o: 0 });
+    card("vciso-aside", "c2-vciso", { x: 420, y: 60, z: 0 }, 8, { x: 200, z: 420, ry: -40, o: 0 });
+    card("vciso-problem", "c2-vciso-prob", { x: -300, y: 10, z: 0 }, 0, { x: -200, z: 420, ry: 30, o: 0 });
     vciso.deliverables.forEach((_, i) => {
       const id = i < 4 ? "c2-vciso-d1" : "c2-vciso-d2";
       const k = i % 4;
-      card(`vciso-d-${i}`, id, { x: row4[k] * 0.98, y: k % 2 ? -12 : 12, z: k % 2 ? 80 : 0, ry: (1.5 - k) * 4, s: 0.92 }, k * 6);
+      card(`vciso-d-${i}`, id, { x: row4[k] * 0.98, y: k % 2 ? -12 : 12, z: k % 2 ? 80 : 0, s: 0.92 }, k * 6);
     });
     [
-      { x: -400, y: 0, z: 40, ry: 10, s: 1 },
-      { x: 0, y: 10, z: -70, ry: 0, s: 1 },
-      { x: 400, y: 0, z: 40, ry: -10, s: 1 },
+      { x: -400, y: 0, z: 40, s: 1 },
+      { x: 0, y: 10, z: -70, s: 1 },
+      { x: 400, y: 0, z: 40, s: 1 },
     ].forEach((pose, i) => card(`vciso-plan-${i}`, "c2-vciso-plans", pose, i * 8, { y: -200, z: 500, rx: -20, o: 0 }));
     card("vciso-eco", "c2-vciso-eco", { x: 0, y: 0, z: 0, s: 1 }, 0, { z: 500, o: 0 });
 
@@ -162,11 +162,11 @@ export const responder = {
     impacto.items.forEach((_, i) => {
       const col = i % 2;
       const row = Math.floor(i / 2);
-      card(`impact-${i}`, "c2-impact", { x: 170 + col * 320, y: row ? -140 : 140, z: col * 40, ry: -8, s: 0.94 }, i * 5, { x: 160, z: 400, o: 0 });
+      card(`impact-${i}`, "c2-impact", { x: 170 + col * 320, y: row ? -140 : 140, z: col * 40, s: 0.94 }, i * 5, { x: 160, z: 400, ry: -30, o: 0 });
     });
     hud.add(q('[data-hud="spei-head"]'), { show: W("c2-spei") });
     dom.add(q('[data-o="trust-2"]'), { anchor: F("c2-spei"), pose: { x: 470, y: -330, z: 80 }, show: shift(W("c2-spei"), 12), from: { y: -60, o: 0 } });
-    spei.items.forEach((_, i) => card(`spei-${i}`, "c2-spei-2", { x: (i - 1) * 330, y: 50, z: i === 1 ? -40 : 60, ry: (1 - i) * 8, s: 0.96 }, i * 6));
+    spei.items.forEach((_, i) => card(`spei-${i}`, "c2-spei-2", { x: (i - 1) * 330, y: 50, z: i === 1 ? -40 : 60, s: 0.96 }, i * 6));
     dom.add(q('[data-o="audience"]'), { anchor: F("c2-spei-2"), pose: { x: 0, y: -300, z: 0 }, show: shift(W("c2-spei-2"), 14), from: { y: -60, o: 0 } });
 
     // Forense: encabezado junto al disco, servicios en dos filas, casos junto al grafo y
@@ -175,15 +175,15 @@ export const responder = {
     forense.items.forEach((_, i) => {
       const id = i < 4 ? "c2-for-a" : "c2-for-b";
       const k = i % 4;
-      card(`for-${i}`, id, { x: row4[k], y: k % 2 ? -14 : 14, z: k % 2 ? 90 : 0, ry: (1.5 - k) * 4, s: 0.94 }, k * 6, { x: (k - 1.5) * 120, z: 520, ry: (k - 1.5) * -18, o: 0 });
+      card(`for-${i}`, id, { x: row4[k], y: k % 2 ? -14 : 14, z: k % 2 ? 90 : 0, s: 0.94 }, k * 6, { x: (k - 1.5) * 120, z: 520, ry: (k - 1.5) * -18, o: 0 });
     });
     hud.add(q('[data-hud="for-cases-head"]'), { show: W("c2-for-cases") });
-    card("for-cases", "c2-for-cases", { x: -470, y: -60, z: 0, ry: 8, s: 0.94 }, 0, { x: -200, z: 420, ry: 30, o: 0 });
-    card("for-aside", "c2-for-cases", { x: -70, y: -60, z: 50, ry: 3, s: 0.94 }, 8, { y: -120, z: 420, o: 0 });
+    card("for-cases", "c2-for-cases", { x: -470, y: -60, z: 0, s: 0.94 }, 0, { x: -200, z: 420, ry: 30, o: 0 });
+    card("for-aside", "c2-for-cases", { x: -70, y: -60, z: 50, s: 0.94 }, 8, { y: -120, z: 420, o: 0 });
     hud.add(q('[data-hud="for-steps-head"]'), { show: W("c2-for-steps") });
     const stepsT = dir.get("c2-for-steps");
     forense.steps.items.forEach((_, i) => {
-      card(`for-step-${i}`, "c2-for-steps", { x: row4[i] * 0.98, y: 20, z: i % 2 ? 50 : 0, ry: (1.5 - i) * 3, s: 0.94 }, i * 5);
+      card(`for-step-${i}`, "c2-for-steps", { x: row4[i] * 0.98, y: 20, z: i % 2 ? 50 : 0, s: 0.94 }, i * 5);
       this.methodLit.push({ el: q(`[data-o="for-step-${i}"]`), t: stepsT.t - 12 + i * 11 });
     });
     dom.add(q('[data-o="for-note"]'), { anchor: F("c2-for-steps"), pose: { x: 0, y: -300, z: 0 }, show: shift(W("c2-for-steps"), 14), from: { y: -60, o: 0 } });

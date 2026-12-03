@@ -9,6 +9,22 @@ import { legal, privacyShort, privacy, terms } from "./legal.js";
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Puntuación en títulos: en Plus Jakarta Sans ExtraBold el punto, la coma, los dos puntos
+// y el signo de admiración traen 0.12em de aire a la izquierda; con el tracking cerrado
+// de los títulos se leían separados ("ataque ."). typeset() los envuelve en .pt (base.css
+// los acerca) solo dentro de títulos de texto simple; no toca entidades HTML.
+const DISPLAY = /(<(h[1-6]|p|summary)\b[^>]*\bclass="(?:[^"]*\s)?(?:h-hero|h-chapter|h-section|h-sub|statement|card__title)(?:\s[^"]*)?"[^>]*>)([^<]+)(?=<\/\2>)/g;
+const tighten = (text) =>
+  text
+    .split(/(&[#\w]+;)/)
+    .map((s, i) =>
+      i % 2
+        ? s
+        : s.replace(/(?<=[\p{L}\p{N})])([.,:;!])(?=\s|$)/gu, '<span class="pt">$1</span>').replace(/¡(?=\p{L})/gu, '<span class="pt-o">¡</span>'),
+    )
+    .join("");
+export const typeset = (html) => html.replace(DISPLAY, (_, open, tag, text) => open + tighten(text));
+
 // Teléfono y WhatsApp: solo se muestran cuando están configurados en content.js.
 const tel = () => (C.site.phone ? `tel:${C.site.phone.replace(/[^\d+]/g, "")}` : "");
 const wa = (text) => (C.site.whatsapp ? `https://wa.me/${C.site.whatsapp}?text=${encodeURIComponent(text)}` : "");
@@ -164,7 +180,7 @@ export function renderApp({ base = "/" } = {}) {
       </article>
 
       <div class="orbit" data-wrap>
-        <h4 class="orbit__title" data-o="tem-monitor-title">${esc(E.monitor.title)}</h4>
+        <div class="hud hud--top" data-hud="tem-monitor"><h4 class="h-sub">${esc(E.monitor.title)}</h4></div>
         <ul class="orbit__list" data-wrap>
           ${E.monitor.items.map((m, i) => `<li class="chip chip--orbit" data-o="tem-mon-${i}">${esc(m)}</li>`).join("")}
         </ul>
@@ -595,7 +611,7 @@ export function renderApp({ base = "/" } = {}) {
         ${PK.items
           .map(
             (p, i) => `
-        <article class="card card--pkg ${p.highlight ? "is-highlight" : ""}" data-o="pkg-${i}" data-tilt>
+        <article class="card card--pkg ${p.highlight ? "is-highlight" : ""}" data-o="pkg-${i}" data-lift>
           ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}
           <div class="card__icon">${icon(p.icon)}</div>
           <h4 class="card__title">${esc(p.title)}</h4>

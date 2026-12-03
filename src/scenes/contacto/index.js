@@ -41,23 +41,22 @@ export const contacto = {
     // Título del capítulo durante el final de la transición del logo.
     hud.add(q('[data-hud="c4-title"]'), { show: [logo.end - 30, logo.end, pkg.t - 30, pkg.t] });
 
-    // Paquetes: inclinación 3D al pasar el mouse (pointer.js deja --tx / --ty en la tarjeta).
+    // Paquetes: al pasar el mouse la tarjeta se acerca (pointer.js le pone .is-lifted).
+    // Sin inclinarla: de frente, el texto se mantiene nítido.
     hud.add(q('[data-hud="pkg-head"]'), { show: W("c4-pkg") });
     const xs = [-555, -185, 185, 555];
     paquetes.items.forEach((p, i) => {
       dom.add(q(`[data-o="pkg-${i}"]`), {
         anchor: F("c4-pkg"),
-        pose: { x: xs[i], y: -40, z: p.highlight ? -70 : 30, ry: (1.5 - i) * 5, s: 0.9 },
+        pose: { x: xs[i], y: -40, z: p.highlight ? -70 : 30, s: 0.9 },
         show: shiftW(W("c4-pkg"), i * 6),
-        from: { y: -220, z: 520, rx: -24, o: 0 },
+        from: { y: -220, z: 520, rx: -24, ry: (1.5 - i) * 10, o: 0 },
         live: (t, pose, it) => {
-          const tx = parseFloat(it.el.style.getPropertyValue("--tx")) || 0;
-          const ty = parseFloat(it.el.style.getPropertyValue("--ty")) || 0;
-          it.tilt = it.tilt || { x: 0, y: 0 };
-          it.tilt.x += (tx - it.tilt.x) * 0.15;
-          it.tilt.y += (ty - it.tilt.y) * 0.15;
-          pose.rx += it.tilt.x;
-          pose.ry += it.tilt.y;
+          const target = it.el.classList.contains("is-lifted") ? 1 : 0;
+          it.lift = (it.lift || 0) + (target - (it.lift || 0)) * 0.15;
+          if (Math.abs(target - it.lift) < 0.002) it.lift = target;
+          pose.z -= it.lift * 45;
+          pose.y += it.lift * 8;
         },
       });
     });

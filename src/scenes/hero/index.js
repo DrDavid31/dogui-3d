@@ -97,9 +97,9 @@ export const hero = {
     chipPoses.forEach((p, i) => {
       dom.add(q(`[data-o="cap-${i}"]`), {
         anchor: f1,
-        pose: { ...p, ry: p.x > 0 ? -8 : 8 },
+        pose: p,
         show: [w1[0] + i * 4, w1[1] + i * 3, w1[2] - 6 + i * 2, w1[3]],
-        from: { z: 420, y: -40, o: 0 },
+        from: { z: 420, y: -40, ry: p.x > 0 ? -24 : 24, o: 0 },
         to: { z: -500, o: 0 },
       });
     });
@@ -107,7 +107,7 @@ export const hero = {
     // Vista ejecutiva (panel) a la izquierda, un poco más cerca de la cámara.
     dom.add(q('[data-o="hero-panel"]'), {
       anchor: f1,
-      pose: { x: -430, y: -20, z: -60, ry: 12, s: 0.74 },
+      pose: { x: -430, y: -20, z: -60, s: 0.74 },
       show: [w1[0] + 8, w1[1] + 6, w1[2], w1[3]],
       from: { x: -140, z: 200, ry: 30, o: 0 },
       to: { x: -260, z: -300, o: 0 },
