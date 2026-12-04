@@ -105,7 +105,7 @@ export const automatizar = {
       });
     });
 
-    // Contadores 13 y 30+ (el número lo dibuja el cromo 3D) y frase de cierre.
+    // Contadores de productos y módulos (el número lo dibuja el cromo 3D) y frase de cierre.
     const wc = W("c3-counters");
     this.counterX = [-400, 400];
     this.counterX.forEach((x, i) => dom.add(q(`[data-o="counter-${i}"]`), { anchor: F("c3-counters"), pose: { x, y: -120, z: 60 }, show: shift(wc, 10 + i * 6), from: { y: -60, o: 0 } }));
@@ -114,7 +114,7 @@ export const automatizar = {
     // Anillo de productos alrededor del logo 3D.
     const lg = dir.get("c3-logo");
     const wl = W("c3-logo");
-    const N = 13;
+    const N = saas.clusters.reduce((n, cl) => n + cl.items.length, 0);
     for (let i = 0; i < N; i++) {
       const phase = (i / N) * Math.PI * 2;
       dom.add(q(`[data-o="ring-${i}"]`), {

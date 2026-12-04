@@ -5,8 +5,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 // Tiempo mínimo en una parada antes de poder pasar a la siguiente (ms). Quien lee a su
-// ritmo no lo nota; un gesto fuerte de touchpad ya no se lleva varias paradas de corrido.
-const STOP_DWELL = 800;
+// ritmo no lo nota; la rueda continua avanza parada por parada sin saltarse ninguna.
+const STOP_DWELL = 450;
+// Cola de inercia del touchpad: mientras los eventos del mismo gesto sigan llegando
+// seguidos (menos de INERTIA_GAP ms entre uno y otro), la parada los absorbe, hasta
+// INERTIA_MAX ms. Así un gesto fuerte se queda en una parada aunque STOP_DWELL sea corto.
+const INERTIA_GAP = 60;
+const INERTIA_MAX = 1400;
 // Sin nuevo movimiento durante este tiempo (ms), si quedó entre dos paradas, se acomoda.
 const SETTLE_DELAY = 300;
 
@@ -20,7 +25,7 @@ const canScroll = (el, dy) => (dy > 0 ? el.scrollTop + el.clientHeight < el.scro
  * rueda no puede saltarse.
  */
 export class Scroll {
-  constructor({ track, total, pace, stops, scrub = 0.6 }) {
+  constructor({ track, total, pace, stops, scrub = 0.35 }) {
     this.track = track;
     this.total = total;
     this.pace = pace;
@@ -105,16 +110,21 @@ export class Scroll {
     this.settleTimer = setTimeout(() => this.settle(), SETTLE_DELAY);
 
     const now = performance.now();
-    if (this.held?.dir === dir && now - this.held.at < STOP_DWELL) {
+    const h = this.held;
+    if (h?.dir === dir && (now - h.at < STOP_DWELL || (now - h.last < INERTIA_GAP && now - h.at < INERTIA_MAX))) {
+      // La cola de inercia del mismo gesto (eventos seguidos) tampoco cruza la parada.
+      h.last = now;
       event.preventDefault();
       return false;
     }
     this.held = null;
     const from = this.lenis.targetScroll;
     const next = this.nextStopY(from, dir);
-    if (next != null && (dir > 0 ? from + deltaY >= next : from + deltaY <= next)) {
+    // nextStopY da por alcanzada una parada a menos de 1 px: quedar en ese margen sin
+    // detenerse haría que el siguiente evento se la saltara. Por eso también se frena ahí.
+    if (next != null && (dir > 0 ? from + deltaY >= next - 1 : from + deltaY <= next + 1)) {
       data.deltaY = next - from;
-      this.held = { dir, at: now };
+      this.held = { dir, at: now, last: now };
     }
     return true;
   }
@@ -137,7 +147,7 @@ export class Scroll {
     if (document.querySelector("[data-menu]:not([hidden])")) return;
     const next = this.nextStopY(y, this.lastDir);
     if (next == null) return;
-    this.held = { dir: this.lastDir, at: performance.now() };
+    this.held = { dir: this.lastDir, at: performance.now(), last: 0 };
     this.dest = next;
     lenis.scrollTo(next, { duration: 0.7, easing: easeInOut, onComplete: () => (this.dest = null) });
   }

@@ -4,6 +4,7 @@ import { ramp, yieldTask } from "../../core/timeline.js";
 import { M, ORANGE, glow, fatLines } from "../shared/materials.js";
 import { speedLines, letters3d, text3d, beacon, gear, shieldCheck, cpuCore, pdcaRing, logoTile, dust, gridFloor } from "../shared/ops.js";
 import { darkLight } from "../shared/lights.js";
+import { saas } from "../../content/content.js";
 
 const at = (frame, pose) => new THREE.Vector3().setFromMatrixPosition(placeInView(frame, pose));
 const quatOf = (frame, rx = 0, ry = 0, rz = 0) => new THREE.Quaternion().setFromRotationMatrix(frame).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)));
@@ -122,12 +123,12 @@ export async function buildAutomatizar(ctx, scene) {
   add(pdca.group, [sg.t - 80, S("c3-sgsi-cap").t - 10], (t, clock) => pdca.update(clock));
 
   await yieldTask();
-  // ── Contadores cromados 13 · 30+ ───────────────────────────────────────
+  // ── Contadores cromados (productos · módulos OSINT) ─────────────────────
   const cn = S("c3-counters");
   const fC = F("c3-counters");
-  const c13 = await text3d("13", { size: 420, depth: 130, bevel: 12 });
-  const c30 = await text3d("30+", { size: 420, depth: 130, bevel: 12 });
-  [c13, c30].forEach((mesh, i) => {
+  const counters = [];
+  for (const c of saas.counters) counters.push(await text3d(c.value, { size: 420, depth: 130, bevel: 12 }));
+  counters.forEach((mesh, i) => {
     mesh.position.copy(screenAt(fC, scene.counterX[i], 110, 700));
     mesh.quaternion.copy(quatOf(fC, 0, i ? -0.12 : 0.12));
     add(mesh, [cn.t - 70, cn.end + 40], (t) => {

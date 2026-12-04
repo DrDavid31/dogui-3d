@@ -81,7 +81,7 @@ export function monotoneMap(xs, ys) {
  */
 export class Pace {
   /** zones: tramos [desde, hasta] donde se lee, ordenados y sin traslaparse. */
-  constructor(zones, total, { hold = 1, travel = 0.28 } = {}) {
+  constructor(zones, total, { hold = 0.6, travel = 0.16 } = {}) {
     this.zones = zones;
     const ts = [0];
     const ss = [0];

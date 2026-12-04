@@ -53,7 +53,7 @@ export const nav = {
         { href: "#automatizacion", label: "Automatizaciones", text: "Alertas, bloqueos y tickets sin trabajo repetitivo." },
         { href: "#productos", label: "Productos", text: "Inteligencia, endpoints, correlación y riesgos." },
         { href: "#sgsi", label: "SGSI con CIDSI", text: "Software propio para operar tu gestión de seguridad." },
-        { href: "#saas", label: "Software DOGUI", text: "13 productos propios en tu infraestructura." },
+        { href: "#saas", label: "Software DOGUI", text: "14 productos propios en tu infraestructura." },
       ],
     },
     {
@@ -811,9 +811,9 @@ export const saas = {
   id: "saas",
   kicker: "Software DOGUI",
   title: "Un stack completo de software propio, autoalojado.",
-  text: "Trece productos propios que cubren seguridad, comunicación, inteligencia artificial y continuidad operativa. Corren en tu infraestructura o en la nuestra, con tus datos bajo tu control.",
+  text: "Catorce productos propios que cubren seguridad, comunicación, inteligencia artificial y continuidad operativa. Corren en tu infraestructura o en la nuestra, con tus datos bajo tu control.",
   counters: [
-    { value: "13", label: "productos propios" },
+    { value: "14", label: "productos propios" },
     { value: "30+", label: "módulos OSINT" },
   ],
   clusters: [
@@ -823,19 +823,20 @@ export const saas = {
       label: "Software DOGUI de seguridad y monitoreo",
       items: [
         { icon: "radar", title: "Ciberpatrullaje", text: "Más de 30 módulos de inteligencia OSINT que vigilan GitHub, buckets en la nube, Pastebin y dark web indexada en busca de datos expuestos de tu empresa.", strong: "Detecta secretos filtrados antes de que alguien más los encuentre." },
+        { icon: "onion", title: "DarkWeb IA", text: "Investigación OSINT en la dark web: la IA afina tu búsqueda, consulta buscadores .onion a través de Tor, filtra los resultados y lee las páginas por ti.", strong: "Informe de hallazgos con pivotes sugeridos. La IA puede correr en tu equipo, sin enviar la investigación a la nube." },
         { icon: "bug", title: "Pentest autónomo", text: "Un agente de IA planea y ejecuta pruebas de seguridad dentro de contenedores aislados, con más de 20 herramientas profesionales integradas.", strong: "Memoria de hallazgos reutilizable y reportes de vulnerabilidades automáticos." },
-        { icon: "bot", title: "Cronos", text: "Asistente de ciberseguridad por voz que ejecuta escaneos de red reales y narra en vivo lo que va encontrando.", strong: "Alcance auditado: bloquea comandos fuera del alcance autorizado." },
         { icon: "graduation-cap", title: "Awareness", text: "Plataforma de concientización con cursos en video, avance verificado por lección y simulaciones de phishing según el plan.", strong: "Reporte ejecutivo mensual y creador de cursos propios sin tocar código." },
       ],
     },
     {
       title: "Comunicación e IA",
-      count: "3 productos",
+      count: "4 productos",
       label: "Software DOGUI de comunicación e inteligencia artificial",
       items: [
         { icon: "message-warning", title: "WhatsApp Suite", text: "Reporta links y archivos sospechosos, simula campañas de phishing y resuelve dudas con Joule, el copiloto de IA, todo dentro de WhatsApp.", strong: "Crea tickets y alertas automáticas sin que el empleado salga del chat." },
         { icon: "workflow", title: "Houston", text: "Agentes de IA con misiones en paralelo que navegan la web, usan Gmail y ejecutan tareas reales, siempre con tu aprobación antes de actuar.", strong: "Aprenden de cada misión y aplican lo aprendido a las futuras." },
         { icon: "database-zap", title: "Dogui IA", text: "Interfaz unificada para chatear con cualquier modelo, local o en la nube, con búsqueda RAG sobre tus propios documentos.", strong: "Multiusuario con roles y permisos, listo para todo un equipo." },
+        { icon: "bot", title: "Cronos", text: "Asistente de ciberseguridad por voz que ejecuta escaneos de red reales y narra en vivo lo que va encontrando.", strong: "Alcance auditado: bloquea comandos fuera del alcance autorizado." },
       ],
     },
     {

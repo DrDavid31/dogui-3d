@@ -133,7 +133,7 @@ src/
     renderer.js            Renderer, escena, cámara, entorno PMREM.
     camera.js              Ruta CatmullRom + parallax + colocación en encuadre.
     director.js            Estaciones de cámara (hold/travel) → tiempos y encuadres.
-    scroll.js              Lenis + GSAP ScrollTrigger (scrub 0.6 s) + ritmo (Pace).
+    scroll.js              Lenis + GSAP ScrollTrigger (scrub 0.35 s) + paradas de lectura.
     post.js                Bloom selectivo (solo capa naranja), FXAA, viñeta y grano.
     dom3d.js               Proyecta tarjetas HTML en el mundo (matemática CSS3D).
     hud.js                 Textos en pantalla con revelado por líneas (SplitText).
@@ -165,13 +165,15 @@ scripts/
 ## Cómo funciona
 
 - **Un solo tiempo maestro.** El scroll (Lenis) mueve un valor `time` con ScrollTrigger
-  (`scrub: 0.6`). Cámara, fondo, niebla, tarjetas y textos se derivan de él.
+  (`scrub: 0.35`). Cámara, fondo, niebla, tarjetas y textos se derivan de él.
 - **Ritmo.** Para que el recorrido sea más rápido o más lento no se toca la coreografía:
   `Pace` (`core/timeline.js`) decide cuánto scroll cuesta cada unidad de tiempo. Por defecto,
-  `hold = 1` vh donde se lee y `travel = 0.28` vh en los viajes de cámara, unas 294 vueltas
-  de rueda en total. Bajar `hold` hace que los textos se pasen de largo: 0.6 ya era poco.
+  `hold = 0.6` vh donde se lee y `travel = 0.16` vh en los viajes de cámara (≈2 700 vh; con
+  rueda continua, unos 77 s de principio a fin). Ese ritmo solo funciona junto con las
+  paradas: sin ellas, un gesto fuerte de touchpad se lleva dos o tres textos de corrido.
 - **Paradas.** Un gesto de rueda o touchpad no puede saltarse un punto de lectura: se detiene
-  ahí al menos `STOP_DWELL` ms (`core/scroll.js`), de bajada y de subida; si el movimiento
+  ahí al menos `STOP_DWELL` ms (`core/scroll.js`), de bajada y de subida, y la cola de
+  inercia del mismo gesto (eventos seguidos, `INERTIA_GAP`) también se absorbe; si el movimiento
   termina en un viaje de cámara, sigue hasta la parada próxima. `readingPoints` (`world.js`)
   saca las paradas de las estaciones y de los textos que solo se ven durante un viaje.
 - **Atajos.** `PageDown`, `PageUp` y `Espacio` van de parada en parada. El botón «Ver todo
