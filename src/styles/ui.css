@@ -73,6 +73,121 @@
   transform: translateY(-2.75px) rotate(-45deg);
 }
 
+/* Selector de idioma: misma pastilla negra que «Menú»; el menú cuelga debajo. */
+.lang {
+  position: relative;
+}
+
+.lang__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 13px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--black);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.lang__globe {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.lang__caret {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.lang__btn[aria-expanded="true"] .lang__caret {
+  transform: rotate(180deg);
+}
+
+.lang__btn:hover .lang__globe,
+.lang__btn[aria-expanded="true"] .lang__globe {
+  stroke: var(--dogui-orange);
+}
+
+.lang__menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  min-width: 220px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 16px;
+  background: rgb(10 10 10 / 0.96);
+  box-shadow: 0 24px 48px -18px rgb(0 0 0 / 0.6);
+  list-style: none;
+}
+
+.lang__menu[hidden] {
+  display: none;
+}
+
+.lang__menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.lang__menu a:hover,
+.lang__menu a:focus-visible {
+  background: rgb(255 255 255 / 0.08);
+  outline: none;
+}
+
+.lang__code {
+  min-width: 22px;
+  color: var(--g-300, #a8a8a4);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.lang__menu a[aria-current="true"] {
+  cursor: default;
+}
+
+.lang__menu a[aria-current="true"] .lang__code {
+  color: var(--dogui-orange);
+}
+
+.lang__menu a[aria-current="true"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--dogui-orange);
+}
+
 .menu {
   position: absolute;
   top: 52px;
@@ -336,6 +451,78 @@
   .topbar__logo img {
     height: 19px;
   }
+
+  .topbar__right {
+    gap: 6px;
+  }
+
+  .lang__btn {
+    gap: 5px;
+    padding: 0 10px;
+  }
+
+  .lang__globe {
+    display: none;
+  }
+}
+
+/* Celulares angostos: con el botón de idioma, el CTA de la barra pierde la flecha y algo
+   de relleno para que el logo no choque con los botones. */
+@media (max-width: 430px) {
+  .topbar__right > .btn {
+    padding-inline: 14px;
+  }
+
+  .topbar__right > .btn .btn__arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar__logo {
+    padding: 0 10px;
+  }
+
+  .topbar__right {
+    gap: 4px;
+  }
+
+  .topbar__right > .btn {
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+
+  .lang__btn {
+    padding: 0 12px;
+  }
+
+  .lang__caret {
+    display: none;
+  }
+}
+
+@media (max-width: 345px) {
+  .topbar {
+    left: 8px;
+    right: 8px;
+  }
+
+  .topbar__logo {
+    padding: 0 8px;
+  }
+
+  .topbar__logo img {
+    height: 16px;
+  }
+
+  .topbar__right > .btn {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .lang__btn {
+    padding: 0 9px;
+  }
 }
 
 /* Modo flujo: al hacer scroll aparece una barra con fondo (en el tono de la sección que
@@ -368,7 +555,8 @@
 }
 
 .is-flow .topbar[data-bar="dark"] .topbar__logo,
-.is-flow .topbar[data-bar="dark"] .topbar__menu {
+.is-flow .topbar[data-bar="dark"] .topbar__menu,
+.is-flow .topbar[data-bar="dark"] .lang__btn {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 

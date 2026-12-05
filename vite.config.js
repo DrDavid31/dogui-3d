@@ -1,11 +1,15 @@
 import { defineConfig } from "vite";
-import { resolve } from "node:path";
+import { resolve, relative } from "node:path";
 import { renderApp, renderChrome, renderLegal, renderChecklist, typeset } from "./src/content/render.js";
 import { site } from "./src/content/content.js";
+import { LANGS } from "./src/content/i18n.js";
 import { notFoundPage, htaccess } from "./scripts/server-files.mjs";
 
-// Páginas además del inicio (cada una con su index.html).
+// Páginas además del inicio (cada una con su index.html), en español (raíz) y en inglés (en/).
 const PAGES = { privacidad: "privacy", terminos: "terms", checklist: "checklist" };
+// Cada idioma vive en su carpeta (LANGS[lang].dir): "" español, "en/" inglés.
+const LANG_KEYS = Object.keys(LANGS);
+const htmlFiles = LANG_KEYS.flatMap((lang) => ["", ...Object.keys(PAGES).map((p) => `${p}/`)].map((page) => ({ lang, page, file: `${LANGS[lang].dir}${page}index.html` })));
 
 // GitHub Pages sirve el sitio bajo /doguiweb/. Para otra ruta: BASE=/otra/ npm run build
 const base = process.env.BASE || "/doguiweb/";
@@ -25,15 +29,26 @@ function contentHtml() {
         .replaceAll("__SITE_URL__", siteUrl)
         .replace("__API__", site.api || "")
         .replace("__TELEPHONE__", site.phone ? `"telephone": ${JSON.stringify(site.phone)},` : "");
-      const page = Object.keys(PAGES).find((p) => ctx.filename.replace(/\\/g, "/").includes(`/${p}/`));
+      // Idioma y página según la ruta del archivo (en/privacidad/index.html → inglés, privacidad).
+      const rel = relative(import.meta.dirname, ctx.filename).replace(/\\/g, "/");
+      const lang = rel.startsWith("en/") ? "en" : "es";
+      const inner = lang === "es" ? rel : rel.slice(LANGS[lang].dir.length);
+      const page = Object.keys(PAGES).find((p) => inner === `${p}/index.html`);
+      const pagePath = page ? `${page}/` : "";
+      // Versiones en otros idiomas para buscadores (hreflang); x-default: español.
+      const alternates = [
+        ...LANG_KEYS.map((k) => `<link rel="alternate" hreflang="${LANGS[k].code}" href="${siteUrl}${LANGS[k].dir}${pagePath}" />`),
+        `<link rel="alternate" hreflang="x-default" href="${siteUrl}${pagePath}" />`,
+      ].join("\n    ");
+      html = html.replace("</head>", `  ${alternates}\n  </head>`);
       if (page) {
         const kind = PAGES[page];
-        const chrome = renderChrome({ base, home: base });
-        const main = kind === "checklist" ? renderChecklist({ base }) : renderLegal({ base, kind });
+        const chrome = renderChrome({ base, home: base + LANGS[lang].dir, lang, page: pagePath });
+        const main = kind === "checklist" ? renderChecklist({ base, lang }) : renderLegal({ base, kind, lang });
         return html.replace("<!--app-chrome-->", chrome.header).replace("<!--legal-main-->", typeset(main)).replace("<!--app-footer-->", chrome.footer);
       }
-      const app = renderApp({ base });
-      const chrome = renderChrome({ base });
+      const app = renderApp({ base, lang });
+      const chrome = renderChrome({ base, lang });
       return html
         .replace("<!--app-chrome-->", chrome.header + chrome.chapters)
         .replace("<!--app-main-->", typeset(app.hero + app.detectar + app.responder + app.automatizar + app.contacto + app.recursos))
@@ -52,13 +67,16 @@ Allow: /
 Sitemap: ${siteUrl}sitemap.xml
 `,
       });
-      const urls = ["", ...Object.keys(PAGES).map((p) => `${p}/`)];
+      // Cada página en cada idioma, con sus versiones alternas (hreflang).
+      const pages = ["", ...Object.keys(PAGES).map((p) => `${p}/`)];
+      const alt = (p) => LANG_KEYS.map((k) => `    <xhtml:link rel="alternate" hreflang="${LANGS[k].code}" href="${siteUrl}${LANGS[k].dir}${p}" />`).join("\n");
+      const urls = LANG_KEYS.flatMap((k) => pages.map((p) => ({ loc: `${siteUrl}${LANGS[k].dir}${p}`, p, main: !p })));
       this.emitFile({
         type: "asset",
         fileName: "sitemap.xml",
         source: `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url>\n    <loc>${siteUrl}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u ? "0.5" : "1.0"}</priority>\n  </url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n${alt(u.p)}\n    <lastmod>${today}</lastmod>\n    <priority>${u.main ? "1.0" : "0.5"}</priority>\n  </url>`).join("\n")}
 </urlset>
 `,
       });
@@ -117,8 +135,7 @@ export default defineConfig({
     target: "es2020",
     rollupOptions: {
       input: {
-        main: resolve(import.meta.dirname, "index.html"),
-        ...Object.fromEntries(Object.keys(PAGES).map((p) => [p, resolve(import.meta.dirname, `${p}/index.html`)])),
+        ...Object.fromEntries(htmlFiles.map(({ lang, page, file }) => [`${lang}-${page.replace(/\/$/, "") || "main"}`, resolve(import.meta.dirname, file)])),
       },
     },
     // Mapas de fuente publicados (el repositorio es público): depuración en producción.

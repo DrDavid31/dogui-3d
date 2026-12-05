@@ -11,6 +11,11 @@ vertical con "ventanas" 3D por capítulo; con `prefers-reduced-motion`, sin WebG
 JS se muestra la versión estática completa, con una imagen fija de la escena 3D de cada
 capítulo (`public/renders/`).
 
+**Idiomas:** español de México en `/` e inglés de Estados Unidos en `/en/` (mismas
+animaciones, mismo contenido traducido). El botón de idioma de la barra superior cambia de
+página y conserva el punto del recorrido. Los servicios se ofrecen sin planes ni
+suscripciones (siempre por cotización) y CIDSI tiene su módulo completo en el capítulo 03.
+
 Lighthouse sobre el build para servidor (2026-11-17, local): accesibilidad, buenas
 prácticas y SEO 100; CLS 0; rendimiento 91–99 en escritorio y 82–95 en móvil, medido con
 la máquina ocupada por otros procesos (el 14-11, sin esa carga, fue 95 y 97–98).
@@ -45,6 +50,7 @@ Parámetros útiles en desarrollo:
 | `?static` | Fuerza la versión estática (flujo), como en móvil o sin WebGL. |
 | `?freeze=1.4` | Congela el loader en ese segundo (solo en `dev`). |
 | `#pyme`, `#exposicion`… | Entra directo a esa estación de la cámara. |
+| `/en/` | Versión en inglés (`/doguiweb/en/?nointro` en `dev`). |
 
 Capturas de estaciones (con `npm run dev` corriendo):
 `node scripts/capture.mjs <carpeta> @c1-intro "@c2-soc|+20"` (`VIEWPORT=1536x864` opcional).
@@ -125,15 +131,18 @@ dominio propio: `SITE_URL=https://dominio/ npm run build`.
 index.html                 Plantilla: meta/OG/JSON-LD; el contenido se inserta en build.
 vite.config.js             Base /doguiweb/ + plugin que genera el HTML desde src/content.
 src/
-  content/content.js       TODO el texto del sitio (editar aquí).
-  content/render.js        HTML semántico a partir de content.js (corre en Node).
+  content/content.js       TODO el texto del sitio en español (editar aquí).
+  content/content.en.js    El mismo contenido en inglés (EE. UU.), con la misma estructura.
+  content/legal(.en).js    Aviso de privacidad y términos (español / inglés).
+  content/i18n.js          Idiomas, contenido del idioma de la página (<html lang>) y fill().
+  content/render.js        HTML semántico a partir del contenido (corre en Node), por idioma.
   main.js                  Decide modo: mundo 3D (escritorio + WebGL2) o flujo estático.
   world.js                 Arranque del mundo 3D, bucle, navegación, foco con teclado.
   core/
     renderer.js            Renderer, escena, cámara, entorno PMREM.
     camera.js              Ruta CatmullRom + parallax + colocación en encuadre.
     director.js            Estaciones de cámara (hold/travel) → tiempos y encuadres.
-    scroll.js              Lenis + GSAP ScrollTrigger (scrub 0.35 s) + paradas de lectura.
+    scroll.js              Lenis + GSAP ScrollTrigger (scrub 0.45 s) + paradas de lectura.
     post.js                Bloom selectivo (solo capa naranja), FXAA, viñeta y grano.
     dom3d.js               Proyecta tarjetas HTML en el mundo (matemática CSS3D).
     hud.js                 Textos en pantalla con revelado por líneas (SplitText).
@@ -147,10 +156,13 @@ src/
     hero/                  Mesa + laptop + consola SOC + portal/túnel neón.
     detectar/              Capítulo 01 (index = guion y contenido, build = geometría).
     responder/             Capítulo 02: letras cromadas, racks, SOC, 24/7·360·90, vCISO, SPEI.
-    automatizar/           Capítulo 03: hiperespacio, SOAR, catálogo, CIDSI, software, logo.
-    contacto/              Capítulo 04: paquetes, cierre con logo y formulario.
+    automatizar/           Capítulo 03: hiperespacio, SOAR, catálogo, CIDSI (consola, 16 áreas,
+                           diferenciadores), software, logo.
+    contacto/              Capítulo 04: por dónde empezar, cierre con logo y formulario.
     shared/                Materiales, luces por capítulo y modelos (cyber.js, ops.js).
-  ui/                      Menú, formulario (API + mailto), cursor, magnéticos, tarjetas que se acercan.
+  ui/                      Menú, idioma (lang.js), formulario (API + mailto), ajuste del panel de
+                           contacto (fit-contact.js), cursor, magnéticos, tarjetas que se acercan.
+en/                        Plantillas de las páginas en inglés (inicio, privacidad, términos, checklist).
   styles/                  tokens, base, flow (estático), world (3D), ui.
 public/
   assets/                  Logos oficiales, favicons, og-dogui.png, icons.svg.
@@ -160,19 +172,21 @@ scripts/
   make-typeface.mjs        Regenera la fuente 3D (npm run fonts).
   capture.mjs              Captura cuadros de la experiencia (requiere npm run dev).
   renders.mjs              Genera public/renders/ desde la escena 3D (requiere npm run dev).
+  i18n-check.mjs           Revisa que content.en.js tenga la misma estructura que content.js
+                           (corre antes de cada build).
 ```
 
 ## Cómo funciona
 
 - **Un solo tiempo maestro.** El scroll (Lenis) mueve un valor `time` con ScrollTrigger
-  (`scrub: 0.35`). Cámara, fondo, niebla, tarjetas y textos se derivan de él.
+  (`scrub: 0.45`). Cámara, fondo, niebla, tarjetas y textos se derivan de él.
 - **Ritmo.** Para que el recorrido sea más rápido o más lento no se toca la coreografía:
   `Pace` (`core/timeline.js`) decide cuánto scroll cuesta cada unidad de tiempo. Por defecto,
-  `hold = 0.6` vh donde se lee y `travel = 0.16` vh en los viajes de cámara (≈2 700 vh; con
-  rueda continua, unos 77 s de principio a fin). Ese ritmo solo funciona junto con las
+  `hold = 0.6` vh donde se lee y `travel = 0.16` vh en los viajes de cámara (≈2 680 vh; con
+  rueda continua, unos 74 s de principio a fin, medido a 1450 × 652). Ese ritmo solo funciona junto con las
   paradas: sin ellas, un gesto fuerte de touchpad se lleva dos o tres textos de corrido.
 - **Paradas.** Un gesto de rueda o touchpad no puede saltarse un punto de lectura: se detiene
-  ahí al menos `STOP_DWELL` ms (`core/scroll.js`), de bajada y de subida, y la cola de
+  ahí al menos `STOP_DWELL` (600 ms, `core/scroll.js`), de bajada y de subida, y la cola de
   inercia del mismo gesto (eventos seguidos, `INERTIA_GAP`) también se absorbe; si el movimiento
   termina en un viaje de cámara, sigue hasta la parada próxima. `readingPoints` (`world.js`)
   saca las paradas de las estaciones y de los textos que solo se ven durante un viaje.
@@ -222,6 +236,16 @@ scripts/
   `await yieldTask()` entre modelos pesados. El contexto WebGL de escritorio es uno solo,
   sin prueba previa: si `new Stage` falla, `startWorld` devuelve `false` y `main.js` usa el
   modo estático.
+- **Panel de contacto en pantallas bajas.** En 3D, `ui/fit-contact.js` mide el panel y lo
+  escala (mínimo 0.8) para que quepa entre la barra superior y la navegación de capítulos
+  (laptops al 125 %, 1366 × 657…); `world.css` trae además una versión compacta para
+  `max-height: 800px`. Si aun así no cabe, el formulario se desplaza por dentro.
+- **Idiomas.** `vite.config.js` genera cada página en español y en inglés (`/en/…`, mismos
+  nombres de carpeta) con `hreflang` y el sitemap con sus alternas. El bundle de JS es el
+  mismo: toma el idioma de `<html lang>`. El botón de idioma son enlaces normales (funcionan
+  sin JS); con JS, `ui/lang.js` guarda el punto del recorrido 30 s y la otra página regresa
+  ahí. Las letras 3D se traducen (DETECT, RESPOND, AUTOMATE) y la cámara pasa por el hueco
+  central de cada palabra.
 - **El formulario no atrapa el scroll.** Con `data-inner-scroll` se desplaza por dentro y en
   su borde sigue la página con Lenis. No uses ahí `data-lenis-prevent`: el scroll nativo se
   pelea con Lenis y la página brinca. Tampoco `overscroll-behavior: contain`: la rueda se
@@ -231,17 +255,21 @@ scripts/
 
 ## Editar textos
 
-Todo el copy está en `src/content/content.js`. En `dev`, guardar ese archivo reinicia
-el servidor y recarga el HTML.
+Todo el copy está en `src/content/content.js` (español) y `src/content/content.en.js`
+(inglés). Al cambiar un texto, cambia los dos: `npm run i18n:check` (también corre antes de
+cada build) avisa si falta una clave o si un valor que debe ser igual (enlaces, ids, datos de
+contacto) no coincide. En `dev`, guardar esos archivos reinicia el servidor y recarga el HTML.
+
+Precios: ningún servicio lleva planes, paquetes ni suscripciones; todo es por cotización.
 
 ### Datos de contacto y legales (pendientes de llenar)
 
 | Dato | Dónde | Qué aparece al llenarlo |
 | --- | --- | --- |
-| Teléfono | `site.phone` en `src/content/content.js` | Contacto, botón «Llamar ahora» del incidente, aviso de privacidad y JSON-LD |
+| Teléfono | `site.phone` en `src/content/content.js` y `content.en.js` | Contacto, botón «Llamar ahora» del incidente, aviso de privacidad y JSON-LD |
 | WhatsApp | `site.whatsapp` (solo dígitos, con lada: `52…`) | Botón flotante, contacto y botón de WhatsApp del incidente |
 | Agenda en línea | `site.bookingUrl` | Botón «Agendar llamada de 30 min» en contacto |
-| Razón social y domicilio | `legal.owner` y `legal.address` en `src/content/legal.js` | Responsable en el aviso de privacidad (art. 15, fr. I LFPDPPP), aviso corto del formulario, términos y pie |
+| Razón social y domicilio | `legal.owner` y `legal.address` en `src/content/legal.js` (el inglés los reutiliza) | Responsable en el aviso de privacidad (art. 15, fr. I LFPDPPP), aviso corto del formulario, términos y pie |
 | Correo de privacidad | `legal.privacyEmail` | Derechos ARCO, revocación y reporte de vulnerabilidades |
 | API del formulario | `site.api` | El formulario envía directo a la API en vez de abrir el correo (ver *Subir a un servidor propio*) |
 | Página del proyecto CIDSI | `sgsi.secondary.href` | Botón «Ver proyecto CIDSI» (se quitó porque `dogui.net` no existe en DNS) |
@@ -259,7 +287,10 @@ Mientras un dato esté vacío no se muestra (no hay números de ejemplo en el si
 - En la página principal, después del contacto: autodiagnóstico, selector «¿Por dónde
   empiezo?» y revisión de SPF/DMARC (DNS público de Cloudflare, con Google de respaldo),
   reporte de ejemplo, preguntas frecuentes y glosario. Se calculan en el navegador.
-- El build genera `robots.txt`, `sitemap.xml` (con las 4 páginas) y `.well-known/security.txt`.
+- Las cuatro páginas existen también en inglés: `en/`, `en/privacidad/`, `en/terminos/` y
+  `en/checklist/`.
+- El build genera `robots.txt`, `sitemap.xml` (las 8 páginas, con sus alternas de idioma) y
+  `.well-known/security.txt`.
 - La medición propia (`client-integrations.js`) se puede desactivar desde el aviso y respeta
   Global Privacy Control y Do Not Track.
 

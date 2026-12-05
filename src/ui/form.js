@@ -1,4 +1,6 @@
-import { contacto, site } from "../content/content.js";
+import { C } from "../content/i18n.js";
+
+const { contacto, site } = C;
 
 // POST <site.api>/api/leads (la API del repositorio doguiweb) y, si no hay API
 // configurada o no responde, abre el correo con los datos como respaldo.
@@ -25,18 +27,19 @@ export function initLeadForm() {
     source: "doguiweb",
   });
 
+  const L = T.mail;
   const mailFallback = (lead) => {
-    const subject = `${lead.urgency === T.urgencies.at(-1) ? "[INCIDENTE] " : ""}Solicitud DOGUI - ${lead.service || "Ciberseguridad"}`;
-    const lines = [`Nombre: ${lead.name}`, `Empresa: ${lead.company}`, `Correo: ${lead.email}`];
-    if (lead.phone) lines.push(`Teléfono/WhatsApp: ${lead.phone}`);
-    if (lead.size) lines.push(`Tamaño: ${lead.size}`);
+    const subject = `${lead.urgency === T.urgencies.at(-1) ? L.incident : ""}${L.subject}${lead.service || L.defaultService}`;
+    const lines = [`${L.name}: ${lead.name}`, `${L.company}: ${lead.company}`, `${L.email}: ${lead.email}`];
+    if (lead.phone) lines.push(`${L.phone}: ${lead.phone}`);
+    if (lead.size) lines.push(`${L.size}: ${lead.size}`);
     lines.push(
-      `Urgencia: ${lead.urgency}`,
-      `Servicio: ${lead.service}`,
-      `Acepta comunicaciones: ${lead.marketing ? "sí" : "no"}`,
+      `${L.urgency}: ${lead.urgency}`,
+      `${L.service}: ${lead.service}`,
+      `${L.marketing}: ${lead.marketing ? L.yes : L.no}`,
       "",
-      "Mensaje:",
-      lead.message || "Quiero que DOGUI me contacte para definir alcance.",
+      `${L.message}:`,
+      lead.message || L.defaultMessage,
     );
     const body = lines.join("\n");
     window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -60,7 +63,7 @@ export function initLeadForm() {
     const el = e.target instanceof Element ? e.target.closest("[data-incident], [data-prefill]") : null;
     if (!el) return;
     if (el.hasAttribute("data-incident")) {
-      prefill({ urgency: T.urgencies.at(-1), service: "Respuesta a incidentes" });
+      prefill({ urgency: T.urgencies.at(-1), service: T.incidentService });
     } else {
       prefill({ service: el.dataset.service, message: el.dataset.message });
     }
@@ -82,10 +85,10 @@ export function initLeadForm() {
       // (teléfono, tamaño, urgencia, permiso de comunicaciones) viaja también en el mensaje
       // para que no se pierda.
       const extra = [
-        lead.phone && `Teléfono/WhatsApp: ${lead.phone}`,
-        lead.size && `Tamaño: ${lead.size}`,
-        lead.urgency && `Urgencia: ${lead.urgency}`,
-        `Acepta comunicaciones: ${lead.marketing ? "sí" : "no"}`,
+        lead.phone && `${L.phone}: ${lead.phone}`,
+        lead.size && `${L.size}: ${lead.size}`,
+        lead.urgency && `${L.urgency}: ${lead.urgency}`,
+        `${L.marketing}: ${lead.marketing ? L.yes : L.no}`,
       ].filter(Boolean);
       const body = { ...lead, message: [lead.message, "", ...extra].join("\n").trim() };
       const res = await fetch(`${window.DOGUIApiBase || ""}/api/leads`, {

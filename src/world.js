@@ -8,6 +8,8 @@ import { Scroll } from "./core/scroll.js";
 import { Loader } from "./core/loader.js";
 import { smooth, Pace, yieldTask } from "./core/timeline.js";
 import { initMenu } from "./ui/menu.js";
+import { setWorldTime, restoreFlow } from "./ui/lang.js";
+import { initContactFit } from "./ui/fit-contact.js";
 import { setLineResolution } from "./scenes/shared/materials.js";
 import { hero } from "./scenes/hero/index.js";
 import { detectar } from "./scenes/detectar/index.js";
@@ -50,7 +52,7 @@ function readingPoints(stations, items) {
   return { zones, stops };
 }
 
-export async function startWorld({ pointer, skipIntro = false }) {
+export async function startWorld({ pointer, skipIntro = false, restore = null }) {
   const html = document.documentElement;
   // Crear el contexto WebGL es lo más caro del arranque (hasta ~1 s bloqueando), así que
   // no se hace una prueba aparte: este es el único. Sin WebGL, main.js usa el modo estático.
@@ -260,6 +262,7 @@ export async function startWorld({ pointer, skipIntro = false }) {
     setLineResolution(window.innerWidth, window.innerHeight);
   });
 
+  initContactFit();
   gsap.ticker.add(tick);
   if (import.meta.env.DEV) window.__dogui = { stage, dir, scroll, dom, hud, env, built };
 
@@ -290,16 +293,24 @@ export async function startWorld({ pointer, skipIntro = false }) {
     }
   };
 
-  // Hash inicial (#servicios, etc.) o ?nointro: sin loader.
-  const hashId = decodeURIComponent(location.hash.slice(1));
+  // El selector de idioma guarda aquí el punto del recorrido (o "después del recorrido").
+  setWorldTime(() => ({ t: scroll.targetTime, after: scroll.targetTime >= total - 1 }));
+
+  // Hash inicial (#servicios, etc.), ?nointro o cambio de idioma: sin loader.
+  const hashId = restore ? "" : decodeURIComponent(location.hash.slice(1));
   const startT = hashId ? timeForId(hashId) : null;
   const revealHero = () => gsap.to(ctx.heroHud, { gate: 1, duration: 0.7, ease: "power2.out" });
 
-  if (skipIntro || hashId) {
+  if (skipIntro || hashId || restore) {
     html.classList.remove("is-loading");
     ctx.heroHud.gate = 1;
     scroll.start();
-    if (startT != null) scroll.jumpToTime(scroll.stopAt(startT));
+    if (restore?.t != null) scroll.jumpToTime(restore.t);
+    else if (restore) {
+      // Después del recorrido 3D: la misma sección de la parte en flujo.
+      scroll.jumpToTime(total);
+      requestAnimationFrame(() => restoreFlow(restore, (y) => scroll.lenis.scrollTo(y, { immediate: true, force: true })));
+    } else if (startT != null) scroll.jumpToTime(scroll.stopAt(startT));
     else if (hashId) document.getElementById(hashId)?.scrollIntoView();
   } else {
     loader = new Loader(stage, { onReveal: revealHero });

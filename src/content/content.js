@@ -33,7 +33,7 @@ export const nav = {
       label: "Detectar",
       items: [
         { href: "#exposicion", label: "Exposición digital", text: "Filtraciones, correos y marca en dark web y Telegram." },
-        { href: "#pyme", label: "Paquetes PyME", text: "Protección lista para operar, con canal de WhatsApp." },
+        { href: "#pyme", label: "Servicios PyME", text: "Protección lista para operar, con canal de WhatsApp." },
         { href: "#awareness", label: "Awareness", text: "Cursos y simulaciones de phishing para tu equipo." },
       ],
     },
@@ -52,14 +52,14 @@ export const nav = {
       items: [
         { href: "#automatizacion", label: "Automatizaciones", text: "Alertas, bloqueos y tickets sin trabajo repetitivo." },
         { href: "#productos", label: "Productos", text: "Inteligencia, endpoints, correlación y riesgos." },
-        { href: "#sgsi", label: "SGSI con CIDSI", text: "Software propio para operar tu gestión de seguridad." },
+        { href: "#sgsi", label: "CIDSI", text: "Plataforma propia de seguridad, riesgo y cumplimiento." },
         { href: "#saas", label: "Software DOGUI", text: "14 productos propios en tu infraestructura." },
       ],
     },
     {
       label: "Empezar",
       items: [
-        { href: "#paquetes", label: "Paquetes", text: "Elige el punto de entrada y crecemos desde ahí." },
+        { href: "#como-empezar", label: "Por dónde empezar", text: "Elige el servicio y lo adaptamos a tu empresa." },
         { href: "#herramientas", label: "Diagnóstico gratis", text: "Autodiagnóstico, selector y revisión de correo." },
         { href: "#preguntas", label: "Preguntas", text: "Costos, antivirus, WhatsApp y más." },
         { href: "#contacto", label: "Contacto", text: "Cuéntanos qué quieres proteger." },
@@ -95,7 +95,7 @@ export const hero = {
   copy:
     "Servicios gestionados, consultoría especializada y automatizaciones para detectar amenazas, responder a incidentes y fortalecer entornos críticos, incluidos los flujos SPEI y SPID.",
   primary: { label: "Agendar diagnóstico", href: "#contacto", icon: "calendar-check" },
-  secondary: { label: "Ver todo lo que ofrecemos", href: "#paquetes", icon: "packages" },
+  secondary: { label: "Ver todo lo que ofrecemos", href: "#como-empezar", icon: "packages" },
   panel: {
     label: "Vista ejecutiva de DOGUI",
     status: "Defensa coordinada",
@@ -225,53 +225,13 @@ export const exposicion = {
     { n: "04", title: "Alertamos y recomendamos", text: "Recibes evidencia clara, nivel de riesgo y acciones sugeridas." },
     { n: "05", title: "Reportamos cada mes", text: "Resumen ejecutivo con tendencias, hallazgos y pendientes." },
   ],
-  plansLabel: "Niveles de DOGUI Threat Exposure Monitoring",
-  plans: [
-    {
-      tier: "PyME",
-      title: "DOGUI Leak Monitor",
-      text: "Para empresas que quieren saber si correos, dominios o documentos aparecen filtrados.",
-      items: ["1 dominio corporativo", "Correos expuestos", "Menciones básicas de marca", "Revisión mensual", "Alertas críticas", "Reporte ejecutivo"],
-      strong: "Te avisamos si correos o información de tu empresa aparecen expuestos.",
-    },
-    {
-      tier: "Medianas",
-      title: "DOGUI Threat Exposure Plus",
-      text: "Para organizaciones que necesitan monitoreo continuo de marca, dominios y fuentes OSINT.",
-      items: [
-        "Varios dominios",
-        "Monitoreo de marca",
-        "Telegram público y repositorios públicos",
-        "Paste sites y documentos expuestos",
-        "Dominios parecidos",
-        "Alertas semanales y reporte mensual",
-      ],
-      strong: "Monitoreamos tu exposición digital para detectar filtraciones, suplantación y señales de fraude.",
-      highlight: true,
-    },
-    {
-      tier: "Alto riesgo",
-      title: "DOGUI Dark Web Pro",
-      text: "Para empresas con mayor exposición, clientes corporativos o riesgos de fraude dirigido.",
-      items: [
-        "Todo lo anterior",
-        "Menciones en deep web y dark web",
-        "Sitios de filtración de ransomware",
-        "Ejecutivos clave y palabras sensibles",
-        "Seguimiento de hallazgos",
-        "Reporte ejecutivo y técnico",
-        "Recomendaciones de contención",
-      ],
-      strong: "Detectamos señales tempranas de amenazas contra tu organización en fuentes de alto riesgo.",
-    },
-  ],
 };
 
 export const pyme = {
   id: "pyme",
-  kicker: "PyME | Paquetes de seguridad accionables",
+  kicker: "PyME | Servicios de seguridad accionables",
   title: "Ciberseguridad entendible, medible y lista para operar sin un SOC interno.",
-  text: "DOGUI empaqueta servicios ligeros para pequeñas y medianas empresas: reportes por WhatsApp, análisis de links y archivos, simulaciones de phishing, monitoreo de credenciales, exposición externa, protección de marca, correo seguro, preparación ante ransomware, cumplimiento y defensa contra fraudes hechos con IA.",
+  text: "DOGUI ofrece servicios ligeros para pequeñas y medianas empresas: reportes por WhatsApp, análisis de links y archivos, simulaciones de phishing, monitoreo de credenciales, exposición externa, protección de marca, correo seguro, preparación ante ransomware, cumplimiento y defensa contra fraudes hechos con IA.",
   heroCard: {
     label: "Producto estrella",
     title: "DOGUI WhatsApp Security Assistant",
@@ -317,18 +277,6 @@ export const pyme = {
         { icon: "bot", title: "AI Fraud Defense", text: "Detecta mensajes sospechosos, solicitudes urgentes de pago, estafas con deepfakes y fraude multicanal.", strong: "Protege a finanzas y dirección contra fraudes generados con IA." },
       ],
     },
-  ],
-  focus: {
-    title: "Un paquete fuerte para PyMEs empieza con WhatsApp, archivos, phishing, credenciales y exposición.",
-    items: ["WhatsApp Security Assistant", "Link & File Checker", "Phishing Simulator", "Credential Exposure Monitor", "Exposure Scan"],
-  },
-  packagesLabel: "Paquetes comerciales PyME",
-  packages: [
-    { title: "DOGUI Essential", text: "Para empresas pequeñas que necesitan protección inmediata.", items: ["WhatsApp Security Assistant", "Link & File Checker", "Revisión de correos filtrados", "Reporte mensual"] },
-    { title: "DOGUI Awareness", text: "Para empresas preocupadas por el riesgo humano.", items: ["Phishing Simulator", "Capacitaciones cortas", "Puntaje por empleado", "Campañas por WhatsApp y correo"] },
-    { title: "DOGUI Exposure", text: "Para empresas con presencia digital y marca pública.", items: ["Exposure Scan", "Dominios parecidos", "Email Security Check", "Brand Protection básico"] },
-    { title: "DOGUI Resilience", text: "Para reducir riesgo operativo ante ransomware.", items: ["Ransomware Readiness", "Checklist de respaldos", "Usuarios críticos y MFA", "Plan de respuesta"] },
-    { title: "DOGUI Compliance Lite", text: "Para poner orden ante clientes, auditorías y mejores prácticas.", items: ["ISO 27001 básico", "Matriz de riesgos", "Políticas y evidencias", "Reporte de avance"] },
   ],
 };
 
@@ -385,37 +333,6 @@ export const awareness = {
         "Genera evidencia de capacitación",
         "Entrega métricas claras para dirección",
         "Facilita buenas prácticas y auditorías",
-      ],
-    },
-  ],
-  plansLabel: "Paquetes DOGUI Awareness",
-  plans: [
-    {
-      tier: "Starter",
-      title: "DOGUI Awareness Starter",
-      text: "Para empresas pequeñas que quieren capacitar a su equipo una vez.",
-      items: ["Curso inicial de ciberseguridad", "Evaluación final", "Constancias", "Reporte ejecutivo", "Material descargable"],
-    },
-    {
-      tier: "Recomendado",
-      title: "DOGUI Awareness Plus",
-      text: "Para empresas que quieren seguimiento mensual y medición recurrente.",
-      items: ["Curso inicial", "Microcurso mensual", "Evaluación mensual", "Simulación de phishing trimestral", "Reporte ejecutivo mensual", "Recomendaciones por área"],
-      highlight: true,
-    },
-    {
-      tier: "Completo",
-      title: "DOGUI Awareness Pro",
-      text: "Para empresas con mayor riesgo, más empleados o necesidades por área.",
-      items: [
-        "Todo lo de Plus",
-        "Cursos por área",
-        "Simulaciones de phishing mensuales",
-        "Campañas por WhatsApp y correo",
-        "Puntaje individual y por departamento",
-        "Dashboard",
-        "Plan de mejora",
-        "Sesión ejecutiva trimestral",
       ],
     },
   ],
@@ -563,50 +480,6 @@ export const vciso = {
     { n: "07", title: "Auditorías y clientes", text: "Apoyo para cuestionarios de seguridad, solicitudes de evidencia, requerimientos de clientes, auditorías internas y controles ISO 27001.", strong: "Entregable: carpeta de evidencias de seguridad." },
     { n: "08", title: "Respuesta ejecutiva ante incidentes", text: "Definición de severidad, recomendación de contención, coordinación con TI/proveedores, evidencia, comunicación y lecciones aprendidas.", strong: "Entregable: reporte post-incidente y plan de mejora." },
   ],
-  plansLabel: "Paquetes DOGUI vCISO",
-  plans: [
-    {
-      tier: "Starter",
-      title: "DOGUI vCISO Starter",
-      text: "Para empresas de 10 a 50 empleados.",
-      items: ["Diagnóstico inicial", "Roadmap de 90 días", "1 reunión mensual", "Matriz básica de riesgos", "3 políticas base", "Reporte ejecutivo mensual", "Soporte por correo y WhatsApp para dudas críticas"],
-    },
-    {
-      tier: "Crecimiento",
-      title: "DOGUI vCISO Plus",
-      text: "Para empresas de 50 a 250 empleados que necesitan seguimiento continuo.",
-      items: [
-        "Todo lo de Starter",
-        "Comité mensual de seguridad",
-        "Seguimiento quincenal",
-        "Matriz de riesgos completa",
-        "Kit documental de seguridad",
-        "Revisión de proveedores críticos",
-        "Apoyo en cuestionarios de clientes",
-        "Coordinación de awareness",
-        "Revisión mensual de exposición externa",
-      ],
-      highlight: true,
-    },
-    {
-      tier: "Premium",
-      title: "DOGUI vCISO Pro",
-      text: "Para empresas reguladas, financieras o con clientes corporativos.",
-      items: [
-        "Todo lo de Plus",
-        "Sesiones ejecutivas con dirección",
-        "Roadmap anual",
-        "Seguimiento semanal",
-        "Preparación ISO 27001",
-        "Gestión formal de riesgos",
-        "Plan de respuesta a incidentes",
-        "Ejercicios de simulación (tabletop)",
-        "KPIs, KRIs y KCIs",
-        "Supervisión de SOC, MDR, SIEM y proveedores",
-        "Reporte trimestral para consejo o dirección",
-      ],
-    },
-  ],
   ecosystem: {
     title: "El vCISO ordena y activa el ecosistema de servicios DOGUI.",
     text: "DOGUI protege a tu empresa desde tres frentes: empleados, exposición digital y dirección estratégica de ciberseguridad.",
@@ -656,11 +529,6 @@ export const forense = {
   kicker: "Forense digital e investigación de fraude",
   title: "Cuando algo ya pasó, reconstruimos qué ocurrió y lo respaldamos con evidencia.",
   text: "Fraude interno, correo comprometido, pagos desviados o información que salió de la empresa. Preservamos la evidencia antes de que se pierda, reconstruimos los hechos y te entregamos un informe claro para dirección y tus abogados.",
-  // Nombre con el que lo recomienda el selector de paquete.
-  product: {
-    title: "DOGUI Forense",
-    text: "Forense digital e investigación de fraude: preservamos la evidencia, reconstruimos los hechos y entregamos un informe claro.",
-  },
   itemsLabel: "Servicios de forense digital e investigación de fraude",
   items: [
     {
@@ -779,32 +647,72 @@ export const productos = {
   ],
 };
 
+// CIDSI: módulo completo. Las capacidades salen de la guía de usuario y de administración
+// de la versión actual (sin datos de clientes ni hallazgos internos).
 export const sgsi = {
   id: "sgsi",
-  kicker: "CIDSI · SGSI",
-  title: "CIDSI convierte la seguridad de la información en un sistema gestionable.",
-  text: "DOGUI integra su propio software CIDSI para ayudar a organizaciones a operar un Sistema de Gestión de Seguridad de la Información con control, evidencias, seguimiento y mejora continua. La plataforma organiza el trabajo del SGSI bajo una visión práctica: planear, ejecutar controles, supervisar, medir y corregir.",
-  primary: { label: "Solicitar demo SGSI", href: "#contacto" },
+  kicker: "CIDSI · Software propio",
+  title: "CIDSI: seguridad, riesgo y cumplimiento en una sola plataforma.",
+  text: "CIDSI es el software propio de DOGUI para operar el Sistema de Gestión de Seguridad de la Información de punta a punta: gobierno, cumplimiento, riesgos, vulnerabilidades, incidentes, forense, inteligencia de amenazas, evidencias, automatización, reportes e inteligencia artificial. Se instala en tu servidor y cada persona ve solo lo que le corresponde.",
+  primary: { label: "Solicitar demo de CIDSI", href: "#contacto" },
   // Página del proyecto CIDSI: al poner su URL aparece el botón «Ver proyecto CIDSI».
   secondary: { label: "Ver proyecto CIDSI", href: "", external: true },
   console: {
     tag: "CIDSI",
-    title: "SGSI operativo",
-    label: "Módulos CIDSI",
+    title: "Centro de control",
+    label: "Resumen de CIDSI",
     blocks: [
-      { title: "PDCA", text: "Planeación, ejecución, supervisión y mejora continua." },
-      { title: "Normativo", text: "Leyes, regulaciones, mejores prácticas y controles aplicables." },
-      { title: "Evidencia", text: "Hallazgos, auditorías, recomendaciones y cumplimiento." },
-      { title: "Indicadores", text: "KPI, KRI y KCI para seguimiento ejecutivo y operativo." },
+      { title: "Marcos", text: "ISO 27001:2022 y NIST CSF 2.0, con declaración de aplicabilidad y mapeos." },
+      { title: "Indicadores", text: "20 indicadores con su fórmula, la fuente de sus datos y la fecha de cálculo." },
+      { title: "Evidencia", text: "Versiones, vigencia, integridad y vínculos a controles, riesgos y auditorías." },
+      { title: "Reportes", text: "Word, PDF, Excel o impresión, armados con los datos de la plataforma." },
     ],
     pdca: ["Planeación", "Ejecución", "Supervisión", "Mejora continua"],
   },
   capabilities: [
-    { title: "Gobierno y cumplimiento", text: "Administra marco normativo, modelo de gestión, medidas de seguridad, supervisión, auditoría, hallazgos y evidencias para dar trazabilidad al cumplimiento." },
-    { title: "Operación de seguridad", text: "Integra gestión de incidentes, vulnerabilidades, fraude, identidades y accesos para convertir procesos dispersos en flujos controlados." },
-    { title: "Datos personales", text: "Facilita el seguimiento de obligaciones relacionadas con protección de datos personales, considerando disposiciones mexicanas y referencias como RGPD." },
-    { title: "Administración centralizada", text: "Incluye gestión de usuarios, portales especializados, ayudas del sistema y datos maestros para soportar una operación ordenada." },
+    { title: "Gobierno, riesgo y cumplimiento", text: "Objetivos, requisitos legales, controles, políticas con acuse de lectura, excepciones y auditorías, con un enlace temporal para auditores externos." },
+    { title: "Operación de seguridad", text: "Activos con criticidad y exposición, vulnerabilidades priorizadas, incidentes con guías de respuesta e inteligencia de amenazas en el mismo lugar." },
+    { title: "Privacidad, terceros y continuidad", text: "Datos personales y solicitudes de titulares con plazos, proveedores con contratos y cuestionario por enlace, continuidad y recuperación ante desastres." },
+    { title: "Acceso y administración", text: "Roles y perfiles con cuatro niveles de permiso por área, verificación en dos pasos, claves de API y varias organizaciones con base de datos propia." },
   ],
+  areas: {
+    kicker: "16 áreas",
+    title: "Todo el sistema de gestión, área por área.",
+    label: "Áreas de CIDSI",
+    items: [
+      { title: "Gobierno", text: "Objetivos e indicadores propios, partes interesadas, requisitos legales, documentos, minutas y cambios." },
+      { title: "Cumplimiento", text: "Declaración de aplicabilidad, controles, revisiones periódicas, marcos y mapeos, políticas y excepciones." },
+      { title: "Planes de acción", text: "Tablero de acciones; muchas nacen solas de hallazgos, revisiones no conformes o reglas." },
+      { title: "Riesgos", text: "Nivel inherente y residual, tratamiento, mapa de calor, pérdida en dinero y biblioteca de amenazas." },
+      { title: "Continuidad", text: "Impacto al negocio, planes, simulacros, escenarios de interrupción y recuperación ante desastres." },
+      { title: "Activos", text: "Inventario con criticidad, exposición, dependencias y mapa; importación desde CSV o Excel." },
+      { title: "Vulnerabilidades", text: "Prioridad P1 a P4 con su porqué, importación de escáneres, catálogos KEV y EPSS, y CVSS." },
+      { title: "Incidentes", text: "Línea de tiempo, guías de respuesta, técnicas de ATT&CK, métricas y matriz de escalamiento." },
+      { title: "Investigación forense", text: "Expedientes con folio, hash de adquisición, cadena de custodia, cronología e informe." },
+      { title: "Evidencias", text: "Repositorio con versiones, vigencia, integridad y vínculos a controles, riesgos y auditorías." },
+      { title: "Inteligencia de amenazas", text: "Indicadores con fuente, confianza, TLP y caducidad; actores, ATT&CK, STIX y MISP." },
+      { title: "Auditoría", text: "Auditorías, hallazgos y solicitudes de evidencia, con enlace temporal para auditores externos." },
+      { title: "Datos personales", text: "Tratamientos, solicitudes de titulares con plazos en días hábiles y evaluaciones de impacto." },
+      { title: "Proveedores", text: "Riesgo inherente y residual, contratos con cláusulas de seguridad y cuestionario por enlace." },
+      { title: "Capacitación", text: "Cursos con examen, constancias y simulaciones de phishing." },
+      { title: "Automatización", text: "Reglas con historial, reintentos y aprobación humana, y envíos firmados a otros sistemas." },
+    ],
+  },
+  features: {
+    kicker: "Lo que distingue a CIDSI",
+    title: "Hecho para demostrar, no solo para registrar.",
+    label: "Diferenciadores de CIDSI",
+    items: [
+      { n: "01", title: "Centro de control", text: "20 indicadores agrupados por tema, cada uno con su tendencia, su fórmula, la fuente de los datos y la fecha de cálculo; arriba, las alertas para la dirección y las decisiones pendientes.", strong: "La dirección ve de dónde sale cada número." },
+      { n: "02", title: "Reportes listos para entregar", text: "Eliges tipo, periodo, versión y clasificación; el reporte sale de los datos en Word, PDF, Excel o para imprimir, y tú agregas recomendaciones y conclusiones.", strong: "Menos horas armando presentaciones." },
+      { n: "03", title: "Integridad verificable", text: "Cada movimiento queda en una bitácora con sello consecutivo y huella encadenada; cada archivo guarda su huella SHA-256 y se verifica en el servidor.", strong: "Puedes demostrar que nadie alteró registros ni evidencias." },
+      { n: "04", title: "Automatización con control", text: "Reglas que crean planes de acción, avisan al responsable, escalan a la dirección o envían a otros sistemas con envíos firmados. Un cambio de datos espera la aprobación de un administrador.", strong: "El seguimiento avanza solo; las decisiones siguen siendo tuyas." },
+      { n: "05", title: "Asistente de IA con fuentes", text: "Especialistas en riesgos, vulnerabilidades, auditoría o dirección que separan hechos con su fuente, inferencias y recomendaciones. Solo lee lo que la persona puede ver y nunca cambia registros.", strong: "Puede correr dentro de tu red, sin enviar tus datos a la nube." },
+      { n: "06", title: "Estándares e intercambio", text: "ISO 27001:2022 y NIST CSF 2.0; catálogos KEV y EPSS, consulta a la NVD, MITRE ATT&CK e intercambio de inteligencia con STIX 2.1, TAXII y MISP.", strong: "Habla el mismo idioma que tus auditores y tus herramientas." },
+      { n: "07", title: "Permisos por área", text: "Administrador, editor, lector y perfiles a medida con cuatro niveles de acceso en cada una de las 16 áreas, verificación en dos pasos y claves de API por persona.", strong: "Cada quien ve y edita solo lo que le corresponde." },
+      { n: "08", title: "En tu propio servidor", text: "Se instala en tu infraestructura y puede atender a varias organizaciones, cada una con su propia base de datos aislada.", strong: "Tu información de seguridad se queda contigo." },
+    ],
+  },
 };
 
 export const saas = {
@@ -825,7 +733,7 @@ export const saas = {
         { icon: "radar", title: "Ciberpatrullaje", text: "Más de 30 módulos de inteligencia OSINT que vigilan GitHub, buckets en la nube, Pastebin y dark web indexada en busca de datos expuestos de tu empresa.", strong: "Detecta secretos filtrados antes de que alguien más los encuentre." },
         { icon: "onion", title: "DarkWeb IA", text: "Investigación OSINT en la dark web: la IA afina tu búsqueda, consulta buscadores .onion a través de Tor, filtra los resultados y lee las páginas por ti.", strong: "Informe de hallazgos con pivotes sugeridos. La IA puede correr en tu equipo, sin enviar la investigación a la nube." },
         { icon: "bug", title: "Pentest autónomo", text: "Un agente de IA planea y ejecuta pruebas de seguridad dentro de contenedores aislados, con más de 20 herramientas profesionales integradas.", strong: "Memoria de hallazgos reutilizable y reportes de vulnerabilidades automáticos." },
-        { icon: "graduation-cap", title: "Awareness", text: "Plataforma de concientización con cursos en video, avance verificado por lección y simulaciones de phishing según el plan.", strong: "Reporte ejecutivo mensual y creador de cursos propios sin tocar código." },
+        { icon: "graduation-cap", title: "Awareness", text: "Plataforma de concientización con cursos en video, avance verificado por lección y simulaciones de phishing.", strong: "Reporte ejecutivo mensual y creador de cursos propios sin tocar código." },
       ],
     },
     {
@@ -864,10 +772,11 @@ export const saas = {
 
 // ─── Capítulo 04 · Contacto ────────────────────────────────────────────────
 
+// Puntos de entrada: servicios, sin niveles ni suscripciones.
 export const paquetes = {
-  id: "paquetes",
-  kicker: "Paquetes",
-  title: "Elige el punto de entrada y crecemos desde ahí.",
+  id: "como-empezar",
+  kicker: "Por dónde empezar",
+  title: "Elige el servicio que necesitas y lo adaptamos a tu empresa.",
   items: [
     {
       icon: "scan",
@@ -882,8 +791,6 @@ export const paquetes = {
       text: "Para empresas que necesitan monitoreo, respuesta y reportes continuos.",
       items: ["SOC/MDR y casos de uso", "Inteligencia y monitoreo de dark web", "Automatizaciones de respuesta"],
       cta: "Cotizar servicio",
-      highlight: true,
-      badge: "Recomendado",
     },
     {
       icon: "eye",
@@ -895,7 +802,7 @@ export const paquetes = {
         "Telegram público, OSINT y dominios parecidos",
         "Documentos expuestos, alertas críticas y reporte mensual",
       ],
-      cta: "Activar monitoreo",
+      cta: "Solicitar monitoreo",
     },
     {
       icon: "globe-lock",
@@ -923,7 +830,7 @@ export const contacto = {
       { label: "Servicios gestionados", options: ["SOC / MDR", "Pentesting / Red Team", "Respuesta a incidentes", "Forense digital / Investigación de fraude", "GRC / Cumplimiento", "DOGUI vCISO", "Automatizaciones"] },
       {
         label: "Productos y plataformas",
-        options: ["Threat Exposure Monitoring / Dark Web", "SGSI / CIDSI", "DOGUI Awareness", "PyME / WhatsApp Security Assistant", "Software DOGUI (SaaS)"],
+        options: ["Threat Exposure Monitoring / Dark Web", "SGSI / CIDSI", "DOGUI Awareness", "PyME / WhatsApp Security Assistant", "Software DOGUI"],
       },
       { label: "Sector financiero", options: ["SPEI / SPID"] },
     ],
@@ -946,6 +853,26 @@ export const contacto = {
     success: "Listo: recibimos tu solicitud y DOGUI te contactará.",
     fallback: "No pudimos enviar el formulario desde el sitio; abrimos tu correo con los datos listos para que nos escribas.",
     booking: "Agendar llamada de 30 min",
+    // Opción que preselecciona el botón «Reportar incidente».
+    incidentService: "Respuesta a incidentes",
+    // Correo de respaldo (si la API no responde) y datos extra que viajan en el mensaje.
+    mail: {
+      incident: "[INCIDENTE] ",
+      subject: "Solicitud DOGUI - ",
+      defaultService: "Ciberseguridad",
+      name: "Nombre",
+      company: "Empresa",
+      email: "Correo",
+      phone: "Teléfono/WhatsApp",
+      size: "Tamaño",
+      urgency: "Urgencia",
+      service: "Servicio",
+      marketing: "Acepta comunicaciones",
+      yes: "sí",
+      no: "no",
+      message: "Mensaje",
+      defaultMessage: "Quiero que DOGUI me contacte para definir alcance.",
+    },
   },
 };
 
@@ -990,16 +917,16 @@ export const recursos = {
       { label: "No / no sé", points: 0 },
     ],
     questions: [
-      { q: "¿Todas las cuentas de correo y nube piden un segundo factor (MFA) además de la contraseña?", fix: "Activa MFA en correo, nube y banca: es la medida que más ataques de cuentas detiene.", service: "DOGUI Resilience" },
-      { q: "¿Tienes respaldos automáticos fuera de tu red y probaste restaurarlos en los últimos 3 meses?", fix: "Ten respaldos fuera de la red y prueba restaurarlos: es lo que te salva de un ransomware.", service: "DOGUI Resilience" },
-      { q: "¿Las computadoras y sistemas se actualizan de forma automática?", fix: "Automatiza las actualizaciones de sistema operativo, navegador y programas críticos.", service: "DOGUI Essential" },
-      { q: "¿Tu equipo recibió capacitación contra phishing y fraudes en el último año?", fix: "Capacita a tu equipo con simulaciones cortas: el factor humano es la entrada más común.", service: "DOGUI Awareness" },
-      { q: "¿Sabes quién tiene acceso a qué sistemas y quitas los accesos cuando alguien se va?", fix: "Haz un inventario de accesos y un proceso de alta y baja de personal.", service: "DOGUI Compliance Lite" },
-      { q: "¿Tu dominio tiene SPF y DMARC para evitar que suplanten tus correos?", fix: "Configura SPF, DKIM y DMARC para que nadie envíe correos haciéndose pasar por ti.", service: "DOGUI Exposure" },
-      { q: "¿Revisas si correos o contraseñas de tu empresa aparecen en filtraciones?", fix: "Monitorea filtraciones de correos y contraseñas para cambiarlas antes de que las usen.", service: "DOGUI Leak Monitor" },
-      { q: "¿Todas las computadoras tienen antivirus o EDR administrado y alguien revisa sus alertas?", fix: "Protege cada equipo con un EDR administrado y que alguien atienda sus alertas.", service: "Operación protegida" },
-      { q: "¿Tienes un plan escrito de qué hacer y a quién llamar ante un incidente?", fix: "Escribe un plan de respuesta de una página: quién decide, a quién llamar y qué aislar.", service: "DOGUI Resilience" },
-      { q: "¿Alguien vigila la seguridad de forma continua y te reporta riesgos a dirección?", fix: "Asigna un responsable de seguridad, interno o externo, que reporte riesgos a dirección.", service: "DOGUI vCISO Starter" },
+      { q: "¿Todas las cuentas de correo y nube piden un segundo factor (MFA) además de la contraseña?", fix: "Activa MFA en correo, nube y banca: es la medida que más ataques de cuentas detiene.", service: "Ransomware Readiness", option: "PyME / WhatsApp Security Assistant" },
+      { q: "¿Tienes respaldos automáticos fuera de tu red y probaste restaurarlos en los últimos 3 meses?", fix: "Ten respaldos fuera de la red y prueba restaurarlos: es lo que te salva de un ransomware.", service: "Ransomware Readiness", option: "PyME / WhatsApp Security Assistant" },
+      { q: "¿Las computadoras y sistemas se actualizan de forma automática?", fix: "Automatiza las actualizaciones de sistema operativo, navegador y programas críticos.", service: "Exposure Scan", option: "PyME / WhatsApp Security Assistant" },
+      { q: "¿Tu equipo recibió capacitación contra phishing y fraudes en el último año?", fix: "Capacita a tu equipo con simulaciones cortas: el factor humano es la entrada más común.", service: "DOGUI Awareness", option: "DOGUI Awareness" },
+      { q: "¿Sabes quién tiene acceso a qué sistemas y quitas los accesos cuando alguien se va?", fix: "Haz un inventario de accesos y un proceso de alta y baja de personal.", service: "Compliance Lite", option: "GRC / Cumplimiento" },
+      { q: "¿Tu dominio tiene SPF y DMARC para evitar que suplanten tus correos?", fix: "Configura SPF, DKIM y DMARC para que nadie envíe correos haciéndose pasar por ti.", service: "Email Security Check", option: "Threat Exposure Monitoring / Dark Web" },
+      { q: "¿Revisas si correos o contraseñas de tu empresa aparecen en filtraciones?", fix: "Monitorea filtraciones de correos y contraseñas para cambiarlas antes de que las usen.", service: "DOGUI Threat Exposure Monitoring", option: "Threat Exposure Monitoring / Dark Web" },
+      { q: "¿Todas las computadoras tienen antivirus o EDR administrado y alguien revisa sus alertas?", fix: "Protege cada equipo con un EDR administrado y que alguien atienda sus alertas.", service: "SOC / MDR administrado", option: "SOC / MDR" },
+      { q: "¿Tienes un plan escrito de qué hacer y a quién llamar ante un incidente?", fix: "Escribe un plan de respuesta de una página: quién decide, a quién llamar y qué aislar.", service: "Respuesta a incidentes", option: "Respuesta a incidentes" },
+      { q: "¿Alguien vigila la seguridad de forma continua y te reporta riesgos a dirección?", fix: "Asigna un responsable de seguridad, interno o externo, que reporte riesgos a dirección.", service: "DOGUI vCISO", option: "DOGUI vCISO" },
     ],
     levels: [
       { min: 70, label: "Buena base", text: "Tienes prácticas sólidas. El siguiente paso es vigilar de forma continua y medir." },
@@ -1011,10 +938,13 @@ export const recursos = {
     cta: "Quiero mi diagnóstico completo",
     restart: "Volver a empezar",
     note: "Resultado orientativo; no sustituye una evaluación profesional.",
+    // Mensaje que llena el formulario: {score}, {level} y {items}.
+    summary: "Mi autodiagnóstico en el sitio: {score}/100 ({level}).",
+    pending: " Pendientes: {items}.",
   },
   selector: {
     title: "¿Por dónde empiezo?",
-    text: "Tres preguntas y te decimos qué paquete conviene activar primero.",
+    text: "Tres preguntas y te decimos qué servicio conviene empezar primero.",
     steps: [
       { id: "size", q: "¿Cuántas personas trabajan en tu empresa?", options: ["1 a 10", "11 a 50", "51 a 250", "Más de 250"] },
       {
@@ -1035,6 +965,21 @@ export const recursos = {
     plus: "Y para dar dirección",
     cta: "Cotizar esta recomendación",
     restart: "Cambiar respuestas",
+    // Mensaje que llena el formulario: {main}, {plus}, {size} y {worry}.
+    message: "Me interesa: {main}{plus}. Empresa de {size} personas; preocupación principal: {worry}.",
+    // Servicio que recomienda cada respuesta (tools.js elige la clave) y su opción del formulario.
+    picks: {
+      awareness: { title: "DOGUI Awareness", text: "Cursos prácticos, microcapacitaciones, simulaciones de phishing, evaluaciones y constancias para reducir el riesgo humano.", option: "DOGUI Awareness" },
+      exposure: { title: "DOGUI Threat Exposure Monitoring", text: "Monitoreo de filtraciones, dark web, deep web, Telegram y exposición digital.", option: "Threat Exposure Monitoring / Dark Web" },
+      compliance: { title: "Compliance Lite", text: "Ordena ISO 27001 básico, matriz de riesgos, políticas, activos, responsables, evidencias y avance.", option: "GRC / Cumplimiento" },
+      cidsi: { title: "CIDSI", text: "Plataforma propia para operar seguridad, riesgo y cumplimiento: 16 áreas, centro de control, evidencias verificables y reportes.", option: "SGSI / CIDSI" },
+      whatsapp: { title: "DOGUI WhatsApp Security Assistant", text: "Tus empleados reportan por WhatsApp links, correos falsos, archivos raros e intentos de fraude, y reciben alertas internas.", option: "PyME / WhatsApp Security Assistant" },
+      soc: { title: "SOC / MDR administrado", text: "Monitoreo, clasificación, investigación y respuesta coordinada para equipos, nube, correo, identidad y red.", option: "SOC / MDR" },
+      spei: { title: "Consultoría SPEI/SPID", text: "Controles, trazabilidad, monitoreo y continuidad para flujos de pagos y operación financiera.", option: "SPEI / SPID" },
+      forense: { title: "DOGUI Forense", text: "Forense digital e investigación de fraude: preservamos la evidencia, reconstruimos los hechos y entregamos un informe claro.", option: "Forense digital / Investigación de fraude" },
+      diagnostico: { title: "Diagnóstico", text: "Para saber dónde estás parado y qué resolver primero.", option: "" },
+      vciso: { title: "DOGUI vCISO", text: "Dirección de ciberseguridad sin contratar un CISO interno: diagnóstico, roadmap, riesgos, políticas y reportes para dirección.", option: "DOGUI vCISO" },
+    },
   },
   email: {
     title: "Revisión de correo",
@@ -1047,10 +992,29 @@ export const recursos = {
     failed: "No pudimos consultar el DNS en este momento. Intenta de nuevo en unos minutos.",
     note: "Solo consulta registros DNS públicos, a través del DNS de Cloudflare. DKIM requiere conocer el selector de tu proveedor: lo revisamos en el diagnóstico completo.",
     cta: "Quiero que lo revisen a fondo",
+    ctaService: "Threat Exposure Monitoring / Dark Web",
+    // {domain}: el dominio revisado.
+    ctaMessage: "Quiero revisar a fondo el correo de {domain} (SPF, DKIM y DMARC).",
+    status: { ok: "Bien", warn: "Mejorable", bad: "Riesgo" },
+    // Resultado de cada revisión: [título, explicación].
+    checks: {
+      mx: ["Recibe correo", "El dominio tiene servidores de correo (MX)."],
+      noMx: ["Sin servidores de correo", "No encontramos registros MX: si usas este dominio para correo, revisa su configuración."],
+      noSpf: ["Sin SPF", "Cualquiera podría enviar correos a nombre de tu dominio sin que los servidores lo detecten."],
+      dupSpf: ["SPF duplicado", "Hay más de un registro SPF; eso invalida la verificación. Debe quedar uno solo."],
+      hardSpf: ["SPF estricto", "Solo los servidores autorizados pueden enviar por tu dominio (-all)."],
+      softSpf: ["SPF suave", "Tienes SPF, pero en modo suave (~all): los correos no autorizados se marcan, no se rechazan."],
+      openSpf: ["SPF permisivo", "Tu SPF permite casi cualquier remitente (?all, +all o sin cierre)."],
+      noDmarc: ["Sin DMARC", "No hay política DMARC: los correos que suplantan tu dominio pueden llegar a la bandeja de entrada."],
+      reject: ["DMARC en rechazo", "Los correos que suplantan tu dominio se rechazan (p=reject)."],
+      quarantine: ["DMARC en cuarentena", "Los correos que suplantan tu dominio se mandan a spam (p=quarantine)."],
+      none: ["DMARC solo monitorea", "Tienes DMARC en modo de observación (p=none): todavía no bloquea suplantaciones."],
+      noRua: ["DMARC sin reportes", "No recibes reportes (rua): no sabrás quién intenta enviar a tu nombre."],
+    },
   },
   report: {
-    title: "Así se ve tu reporte mensual",
-    text: "Cada mes recibes hallazgos con evidencia, su nivel de riesgo y qué hacer, en lenguaje claro para dirección.",
+    title: "Así se ve un reporte ejecutivo",
+    text: "Recibes hallazgos con evidencia, su nivel de riesgo y qué hacer, en lenguaje claro para dirección.",
     badge: "Ejemplo con datos ficticios",
     company: "Empresa Ejemplo, S.A. de C.V.",
     period: "Reporte ejecutivo · Monitoreo de exposición",
@@ -1154,8 +1118,8 @@ export const faq = {
       a: "Con una llamada para revisar tu situación y tus prioridades. Después recibes una propuesta con alcance y entregables. Puedes iniciar con un diagnóstico, un proyecto puntual u operación continua.",
     },
     {
-      q: "¿Qué recibo cada mes?",
-      a: "Depende del servicio. En el monitoreo de exposición, por ejemplo, recibes alertas de hallazgos críticos con evidencia, nivel de riesgo por hallazgo, recomendaciones y un reporte ejecutivo mensual.",
+      q: "¿Qué recibo?",
+      a: "Depende del servicio. En el monitoreo de exposición, por ejemplo, recibes alertas de hallazgos críticos con evidencia, nivel de riesgo por hallazgo, recomendaciones y un reporte ejecutivo.",
     },
     {
       q: "¿Qué hacen si nos atacan?",

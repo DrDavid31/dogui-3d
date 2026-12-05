@@ -5,6 +5,7 @@ import { ramp, yieldTask } from "../../core/timeline.js";
 import { M, glow, fatLines } from "../shared/materials.js";
 import { rackRow, socWall, gridFloor, edgeCubes, dust, letters3d, text3d, mexicoMap, evidenceDrive, fraudGraph, custodyChain } from "../shared/ops.js";
 import { darkLight } from "../shared/lights.js";
+import { lang } from "../../content/i18n.js";
 
 const at = (frame, pose) => new THREE.Vector3().setFromMatrixPosition(placeInView(frame, pose));
 const quatOf = (frame, rx = 0, ry = 0, rz = 0) => new THREE.Quaternion().setFromRotationMatrix(frame).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)));
@@ -49,7 +50,7 @@ export async function buildResponder(ctx, scene) {
 
   await yieldTask();
   // ── Letras cromadas RESPONDER ──────────────────────────────────────────
-  const word = await letters3d("RESPONDER", { size: 430, depth: 115, gap: 40 });
+  const word = await letters3d(lang === "en" ? "RESPOND" : "RESPONDER", { size: 430, depth: 115, gap: 40 });
   word.group.position.set(scene.LETTERS.x, FLOOR, scene.LETTERS.z);
   const lt = S("c2-letters");
   add(word.group, [intro.t - 140, lt.end + 60], (t) => {

@@ -6,7 +6,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Tiempo mínimo en una parada antes de poder pasar a la siguiente (ms). Quien lee a su
 // ritmo no lo nota; la rueda continua avanza parada por parada sin saltarse ninguna.
-const STOP_DWELL = 450;
+const STOP_DWELL = 600;
 // Cola de inercia del touchpad: mientras los eventos del mismo gesto sigan llegando
 // seguidos (menos de INERTIA_GAP ms entre uno y otro), la parada los absorbe, hasta
 // INERTIA_MAX ms. Así un gesto fuerte se queda en una parada aunque STOP_DWELL sea corto.
@@ -25,7 +25,7 @@ const canScroll = (el, dy) => (dy > 0 ? el.scrollTop + el.clientHeight < el.scro
  * rueda no puede saltarse.
  */
 export class Scroll {
-  constructor({ track, total, pace, stops, scrub = 0.35 }) {
+  constructor({ track, total, pace, stops, scrub = 0.45 }) {
     this.track = track;
     this.total = total;
     this.pace = pace;

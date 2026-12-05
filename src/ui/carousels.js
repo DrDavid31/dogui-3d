@@ -1,7 +1,7 @@
 // En celular, cada grupo de tarjetas es un carrusel horizontal (flow.css). Aquí se le
 // agregan los puntos de posición y, si no tiene enlaces, se vuelve enfocable para
 // poder recorrerlo con teclado.
-const SELECTOR = ".plans, .steps, .grid";
+const SELECTOR = ".steps, .grid";
 const STRIP = ".orbit__list"; // Franjas de chips: también se deslizan, sin puntos.
 
 export function initCarousels() {

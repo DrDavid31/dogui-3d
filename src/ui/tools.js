@@ -1,32 +1,8 @@
-// Herramientas gratuitas: autodiagnóstico, selector de paquete y revisión de correo.
+// Herramientas gratuitas: autodiagnóstico, selector «¿Por dónde empiezo?» y revisión de correo.
 // Todo se calcula en el navegador; solo la revisión de correo consulta DNS público.
-import * as C from "../content/content.js";
+import { C, fill } from "../content/i18n.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
-// Descripción de cada paquete o plan, tomada del propio contenido del sitio.
-const descriptions = new Map();
-(function collect(v) {
-  if (Array.isArray(v)) v.forEach(collect);
-  else if (v && typeof v === "object") {
-    if (typeof v.title === "string" && typeof v.text === "string" && !descriptions.has(v.title)) descriptions.set(v.title, v.text);
-    Object.values(v).forEach(collect);
-  }
-})([C.pyme, C.exposicion, C.awareness, C.vciso, C.servicios, C.paquetes, C.forense.product]);
-
-// Opción del formulario que corresponde a cada recomendación.
-const SERVICE = [
-  [/Forense/, "Forense digital / Investigación de fraude"],
-  [/Awareness/, "DOGUI Awareness"],
-  [/Leak|Threat Exposure|Dark Web|Exposición digital/, "Threat Exposure Monitoring / Dark Web"],
-  [/Compliance/, "GRC / Cumplimiento"],
-  [/SGSI|CIDSI/, "SGSI / CIDSI"],
-  [/vCISO/, "DOGUI vCISO"],
-  [/Operación protegida/, "SOC / MDR"],
-  [/Financiero/, "SPEI / SPID"],
-  [/Essential|Resilience|Exposure/, "PyME / WhatsApp Security Assistant"],
-];
-const serviceFor = (name) => SERVICE.find(([re]) => re.test(name))?.[1] || "";
 
 const cta = (label, service, message) =>
   `<a class="btn btn--primary" href="#contacto" data-prefill data-service="${esc(service)}" data-message="${esc(message)}">${esc(label)}<span class="btn__arrow" aria-hidden="true">→</span></a>`;
@@ -66,7 +42,7 @@ function initQuiz(form, out) {
       .filter((q) => q.p < 10)
       .sort((a, b) => a.p - b.p || a.i - b.i)
       .slice(0, 3);
-    const summary = `Mi autodiagnóstico en el sitio: ${score}/100 (${level.label}).${gaps.length ? ` Pendientes: ${gaps.map((g) => g.fix.split(":")[0]).join("; ")}.` : ""}`;
+    const summary = fill(Q.summary, { score, level: level.label }) + (gaps.length ? fill(Q.pending, { items: gaps.map((g) => g.fix.split(":")[0]).join("; ") }) : "");
     out.innerHTML = `
       <div class="score" style="--p: ${score}">
         <span class="score__n">${score}<small>/100</small></span>
@@ -77,7 +53,7 @@ function initQuiz(form, out) {
           ? `<h4>${esc(Q.gaps)}</h4><ol class="gaps">${gaps.map((g) => `<li><p>${esc(g.fix)}</p><span class="gaps__svc">${esc(g.service)}</span></li>`).join("")}</ol>`
           : ""
       }
-      <div class="tool-result__actions">${cta(Q.cta, gaps[0] ? serviceFor(gaps[0].service) : "", summary)}<button class="btn btn--ghost" type="button" data-restart>${esc(Q.restart)}</button></div>
+      <div class="tool-result__actions">${cta(Q.cta, gaps[0]?.option || "", summary)}<button class="btn btn--ghost" type="button" data-restart>${esc(Q.restart)}</button></div>
       <p class="tools__note">${esc(Q.note)}</p>`;
     form.hidden = true;
     out.hidden = false;
@@ -91,19 +67,11 @@ function initQuiz(form, out) {
   });
 }
 
-/** Recomendación según tamaño (0–3), preocupación (0–5) y quién ve la seguridad (0–2). */
+/** Recomendación según tamaño (0–3), preocupación (0–5) y quién ve la seguridad (0–2): claves de selector.picks. */
 function recommend(size, worry, team) {
-  const pick = (...byS) => byS[Math.min(size, byS.length - 1)];
-  const main = [
-    pick("DOGUI Awareness", "DOGUI Awareness", "DOGUI Awareness Plus", "DOGUI Awareness Pro"),
-    pick("DOGUI Leak Monitor", "DOGUI Threat Exposure Plus", "DOGUI Threat Exposure Plus", "DOGUI Dark Web Pro"),
-    pick("DOGUI Compliance Lite", "DOGUI Compliance Lite", "SGSI con plataforma CIDSI"),
-    size === 0 && team === 0 ? "DOGUI Essential" : "Operación protegida",
-    "Financiero crítico",
-    C.forense.product.title,
-  ][worry];
+  const main = ["awareness", "exposure", size < 2 ? "compliance" : "cidsi", size === 0 && team === 0 ? "whatsapp" : "soc", "spei", "forense"][worry];
   // Un caso que ya ocurrió se atiende primero; la dirección de seguridad se ve después.
-  const plus = team === 2 || worry === 5 ? null : size === 0 ? "Diagnóstico" : pick(null, "DOGUI vCISO Starter", "DOGUI vCISO Plus", "DOGUI vCISO Pro");
+  const plus = team === 2 || worry === 5 ? null : size === 0 ? "diagnostico" : "vciso";
   return { main, plus };
 }
 
@@ -118,12 +86,19 @@ function initSelector(form, out) {
       return;
     }
     const [size, worry, team] = S.steps.map((s) => Number(fd.get(s.id)));
-    const { main, plus } = recommend(size, worry, team);
-    const card = (name, kicker) => `<article class="rec"><p class="card__tier">${esc(kicker)}</p><h4 class="card__title">${esc(name)}</h4><p class="card__text">${esc(descriptions.get(name) || "")}</p></article>`;
-    const message = `Me interesa: ${main}${plus ? ` + ${plus}` : ""}. Empresa de ${S.steps[0].options[size]} personas; preocupación principal: ${S.steps[1].options[worry].toLowerCase()}.`;
+    const keys = recommend(size, worry, team);
+    const main = S.picks[keys.main];
+    const plus = keys.plus && S.picks[keys.plus];
+    const card = (p, kicker) => `<article class="rec"><p class="card__tier">${esc(kicker)}</p><h4 class="card__title">${esc(p.title)}</h4><p class="card__text">${esc(p.text)}</p></article>`;
+    const message = fill(S.message, {
+      main: main.title,
+      plus: plus ? ` + ${plus.title}` : "",
+      size: S.steps[0].options[size],
+      worry: S.steps[1].options[worry].toLowerCase(),
+    });
     out.innerHTML = `
       <div class="recs">${card(main, S.result)}${plus ? card(plus, S.plus) : ""}</div>
-      <div class="tool-result__actions">${cta(S.cta, serviceFor(main), message)}<button class="btn btn--ghost" type="button" data-restart>${esc(S.restart)}</button></div>`;
+      <div class="tool-result__actions">${cta(S.cta, main.option, message)}<button class="btn btn--ghost" type="button" data-restart>${esc(S.restart)}</button></div>`;
     form.hidden = true;
     out.hidden = false;
     out.querySelector("[data-restart]").addEventListener("click", () => {
@@ -155,22 +130,23 @@ async function dns(name, type) {
   throw new Error("dns_unavailable");
 }
 
-function evaluate(mx, spf, dmarc) {
+function evaluate(mx, spf, dmarc, K) {
   const out = [];
-  out.push(mx.length ? ["ok", "Recibe correo", "El dominio tiene servidores de correo (MX)."] : ["warn", "Sin servidores de correo", "No encontramos registros MX: si usas este dominio para correo, revisa su configuración."]);
-  if (!spf.length) out.push(["bad", "Sin SPF", "Cualquiera podría enviar correos a nombre de tu dominio sin que los servidores lo detecten."]);
-  else if (spf.length > 1) out.push(["bad", "SPF duplicado", "Hay más de un registro SPF; eso invalida la verificación. Debe quedar uno solo."]);
-  else if (/-all\b/.test(spf[0])) out.push(["ok", "SPF estricto", "Solo los servidores autorizados pueden enviar por tu dominio (-all)."]);
-  else if (/~all\b/.test(spf[0])) out.push(["warn", "SPF suave", "Tienes SPF, pero en modo suave (~all): los correos no autorizados se marcan, no se rechazan."]);
-  else out.push(["bad", "SPF permisivo", "Tu SPF permite casi cualquier remitente (?all, +all o sin cierre)."]);
+  const row = (state, key) => out.push([state, ...K[key]]);
+  row(mx.length ? "ok" : "warn", mx.length ? "mx" : "noMx");
+  if (!spf.length) row("bad", "noSpf");
+  else if (spf.length > 1) row("bad", "dupSpf");
+  else if (/-all\b/.test(spf[0])) row("ok", "hardSpf");
+  else if (/~all\b/.test(spf[0])) row("warn", "softSpf");
+  else row("bad", "openSpf");
   const d = dmarc.find((r) => /^v=DMARC1/i.test(r));
-  if (!d) out.push(["bad", "Sin DMARC", "No hay política DMARC: los correos que suplantan tu dominio pueden llegar a la bandeja de entrada."]);
+  if (!d) row("bad", "noDmarc");
   else {
     const p = (d.match(/;\s*p=(\w+)/i) || [])[1]?.toLowerCase();
-    if (p === "reject") out.push(["ok", "DMARC en rechazo", "Los correos que suplantan tu dominio se rechazan (p=reject)."]);
-    else if (p === "quarantine") out.push(["ok", "DMARC en cuarentena", "Los correos que suplantan tu dominio se mandan a spam (p=quarantine)."]);
-    else out.push(["warn", "DMARC solo monitorea", "Tienes DMARC en modo de observación (p=none): todavía no bloquea suplantaciones."]);
-    if (!/rua=/i.test(d)) out.push(["warn", "DMARC sin reportes", "No recibes reportes (rua): no sabrás quién intenta enviar a tu nombre."]);
+    if (p === "reject") row("ok", "reject");
+    else if (p === "quarantine") row("ok", "quarantine");
+    else row("warn", "none");
+    if (!/rua=/i.test(d)) row("warn", "noRua");
   }
   return out;
 }
@@ -178,7 +154,7 @@ function evaluate(mx, spf, dmarc) {
 function initMailcheck(form, out) {
   const E = C.recursos.email;
   const ICON = { ok: "✓", warn: "!", bad: "✕" };
-  const STATUS = { ok: "Bien", warn: "Mejorable", bad: "Riesgo" };
+  const STATUS = E.status;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const raw = String(new FormData(form).get("domain") || "").trim().toLowerCase();
@@ -198,12 +174,12 @@ function initMailcheck(form, out) {
     try {
       const [mx, txt, dm] = await Promise.all([dns(domain, "MX"), dns(domain, "TXT"), dns(`_dmarc.${domain}`, "TXT")]);
       // "0 ." es un MX nulo: el dominio declara que no recibe correo (RFC 7505).
-      const rows = evaluate(mx.filter((r) => !/^0\s+\.?$/.test(r.trim())), txt.filter((r) => /^v=spf1/i.test(r)), dm);
+      const rows = evaluate(mx.filter((r) => !/^0\s+\.?$/.test(r.trim())), txt.filter((r) => /^v=spf1/i.test(r)), dm, E.checks);
       const bad = rows.filter(([s]) => s !== "ok").length;
       out.innerHTML = `
         <p class="tool-msg"><strong>${esc(domain)}</strong></p>
         <ul class="checks">${rows.map(([s, t, d]) => `<li class="checks__${s}"><span class="checks__i" aria-hidden="true">${ICON[s]}</span><div><p><strong>${esc(t)}</strong> <span class="sr-only">(${STATUS[s]})</span></p><p>${esc(d)}</p></div></li>`).join("")}</ul>
-        ${bad ? `<div class="tool-result__actions">${cta(E.cta, "Threat Exposure Monitoring / Dark Web", `Quiero revisar a fondo el correo de ${domain} (SPF, DKIM y DMARC).`)}</div>` : ""}`;
+        ${bad ? `<div class="tool-result__actions">${cta(E.cta, E.ctaService, fill(E.ctaMessage, { domain }))}</div>` : ""}`;
     } catch {
       out.innerHTML = `<p class="tool-msg">${esc(E.failed)}</p>`;
     }

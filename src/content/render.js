@@ -3,8 +3,62 @@
 // SEO, lectores de pantalla y la versión sin WebGL / sin JS usan este mismo DOM.
 // En modo 3D, el JS toma los elementos marcados con data-o (objetos en el mundo)
 // y data-hud (textos en pantalla) y los coloca sin duplicar contenido.
-import * as C from "./content.js";
-import { legal, privacyShort, privacy, terms } from "./legal.js";
+import * as ES from "./content.js";
+import * as EN from "./content.en.js";
+import * as LEGAL_ES from "./legal.js";
+import * as LEGAL_EN from "./legal.en.js";
+import { LANGS } from "./i18n.js";
+
+// Textos de la interfaz que no son contenido (etiquetas accesibles, botones fijos, pie).
+const UI = {
+  es: {
+    results: "Resultados de DOGUI",
+    impact: "Impacto",
+    start: "Ver por dónde empezar",
+    seeResult: "Ver mi resultado",
+    seeRec: "Ver recomendación",
+    measure: { label: "Medición del sitio en este navegador:", on: "activa", off: "desactivada", blocked: "desactivada por la configuración de tu navegador", enable: "Activar medición", disable: "Desactivar medición" },
+    privacy: "Aviso de privacidad",
+    terms: "Términos de uso",
+    legal: "Legal",
+    updated: "Última actualización:",
+    toc: "Contenido",
+    freeResource: "Recurso gratuito",
+    skipContent: "Saltar al contenido",
+    skipContact: "Saltar a contacto",
+    home: "DOGUI inicio",
+    menu: "Menú",
+    chapters: "Capítulos",
+    rights: "Todos los derechos reservados.",
+    language: "Idioma",
+  },
+  en: {
+    results: "DOGUI results",
+    impact: "Impact",
+    start: "See where to start",
+    seeResult: "See my result",
+    seeRec: "See recommendation",
+    measure: { label: "Site analytics in this browser:", on: "on", off: "off", blocked: "off because of your browser settings", enable: "Turn on analytics", disable: "Turn off analytics" },
+    privacy: "Privacy notice",
+    terms: "Terms of use",
+    legal: "Legal",
+    updated: "Last updated:",
+    toc: "Contents",
+    freeResource: "Free resource",
+    skipContent: "Skip to content",
+    skipContact: "Skip to contact",
+    home: "DOGUI home",
+    menu: "Menu",
+    chapters: "Chapters",
+    rights: "All rights reserved.",
+    language: "Language",
+  },
+};
+
+/** Contenido, textos legales y de interfaz del idioma pedido ("es" o "en"). */
+const pack = (lang) => (lang === "en" ? { C: EN, G: LEGAL_EN, T: UI.en } : { C: ES, G: LEGAL_ES, T: UI.es });
+/** Raíz de las páginas del idioma: /base/ en español, /base/en/ en inglés. */
+const rootOf = (base, lang) => base + LANGS[lang === "en" ? "en" : "es"].dir;
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -26,11 +80,18 @@ const tighten = (text) =>
 export const typeset = (html) => html.replace(DISPLAY, (_, open, tag, text) => open + tighten(text));
 
 // Teléfono y WhatsApp: solo se muestran cuando están configurados en content.js.
-const tel = () => (C.site.phone ? `tel:${C.site.phone.replace(/[^\d+]/g, "")}` : "");
-const wa = (text) => (C.site.whatsapp ? `https://wa.me/${C.site.whatsapp}?text=${encodeURIComponent(text)}` : "");
+const telOf = (C) => (C.site.phone ? `tel:${C.site.phone.replace(/[^\d+]/g, "")}` : "");
+const waOf = (C, text) => (C.site.whatsapp ? `https://wa.me/${C.site.whatsapp}?text=${encodeURIComponent(text)}` : "");
 const ARROW = `<span class="btn__arrow" aria-hidden="true">→</span>`;
+// Color del nivel de riesgo en el reporte de ejemplo (español e inglés).
+const RISK = { Alto: "high", High: "high", Medio: "mid", Medium: "mid" };
 
-export function renderApp({ base = "/" } = {}) {
+export function renderApp({ base = "/", lang = "es" } = {}) {
+  const { C, G, T } = pack(lang);
+  const root = rootOf(base, lang);
+  const tel = () => telOf(C);
+  const wa = (text) => waOf(C, text);
+  const { legal, privacyShort } = G;
   const A = (p) => `${base}assets/${p}`;
   const icon = (name) => `<svg class="i" aria-hidden="true"><use href="${A("icons.svg")}#icon-${name}"></use></svg>`;
   const arrow = `<span class="btn__arrow" aria-hidden="true">→</span>`;
@@ -55,15 +116,6 @@ export function renderApp({ base = "/" } = {}) {
           .join("")}
       </ol>
     </div>`;
-
-  const plan = (p, key, cls = "") => `
-    <article class="card card--plan ${p.highlight ? "is-highlight" : ""} ${cls}" data-o="${key}">
-      <p class="card__tier">${esc(p.tier)}</p>
-      <h4 class="card__title">${esc(p.title)}</h4>
-      <p class="card__text">${esc(p.text)}</p>
-      ${list(p.items)}
-      ${p.strong ? `<p class="card__strong">${esc(p.strong)}</p>` : ""}
-    </article>`;
 
   const product = (p, key, h = "h5") => `
     <article class="card card--product" data-o="${key}">
@@ -200,10 +252,6 @@ export function renderApp({ base = "/" } = {}) {
           )
           .join("")}
       </div>
-
-      <div class="plans" data-wrap aria-label="${esc(E.plansLabel)}">
-        ${E.plans.map((p, i) => plan(p, `tem-plan-${i}`)).join("")}
-      </div>
     </section>
 
     ${win("shield", "light")}
@@ -244,24 +292,6 @@ export function renderApp({ base = "/" } = {}) {
       </div>`,
         )
         .join("")}
-
-      <article class="card card--focus" data-o="pyme-focus">
-        <h4 class="card__title">${esc(P.focus.title)}</h4>
-        <ol class="card__list card__list--steps">${P.focus.items.map((f) => `<li>${esc(f)}</li>`).join("")}</ol>
-      </article>
-
-      <div class="grid grid--5" data-wrap aria-label="${esc(P.packagesLabel)}">
-        ${P.packages
-          .map(
-            (p, i) => `
-        <article class="card card--package" data-o="pyme-pkg-${i}">
-          <h4 class="card__title">${esc(p.title)}</h4>
-          <p class="card__text">${esc(p.text)}</p>
-          ${list(p.items)}
-        </article>`,
-          )
-          .join("")}
-      </div>
     </section>
 
     ${win("crowd", "light")}
@@ -282,10 +312,6 @@ export function renderApp({ base = "/" } = {}) {
         </article>`,
           )
           .join("")}
-      </div>
-
-      <div class="plans" data-wrap aria-label="${esc(W.plansLabel)}">
-        ${W.plans.map((p, i) => plan(p, `aw-plan-${i}`)).join("")}
       </div>
 
       <div class="hud hud--left hud--narrow" data-hud="aw-wa">
@@ -355,7 +381,7 @@ export function renderApp({ base = "/" } = {}) {
       </div>
     </section>
 
-    <div class="trust" data-wrap aria-label="Resultados de DOGUI">
+    <div class="trust" data-wrap aria-label="${esc(T.results)}">
       ${C.trust
         .map(
           (t, i) =>
@@ -402,9 +428,6 @@ export function renderApp({ base = "/" } = {}) {
           )
           .join("")}
       </div>
-      <div class="plans" data-wrap aria-label="${esc(V.plansLabel)}">
-        ${V.plans.map((p, i) => plan(p, `vciso-plan-${i}`)).join("")}
-      </div>
       <article class="card card--eco" data-o="vciso-eco">
         <h4 class="card__title">${esc(V.ecosystem.title)}</h4>
         <p class="card__text">${esc(V.ecosystem.text)}</p>
@@ -416,7 +439,7 @@ export function renderApp({ base = "/" } = {}) {
 
     <section class="sec" id="${I.id}" aria-labelledby="${I.id}-title">
       <div class="hud hud--left" data-hud="impact-head">
-        ${label("02", "Impacto")}
+        ${label("02", T.impact)}
         <h3 class="h-section" id="${I.id}-title">${esc(I.title)}</h3>
       </div>
       <div class="grid grid--4" data-wrap>
@@ -554,6 +577,32 @@ export function renderApp({ base = "/" } = {}) {
           .map((c, i) => `<article class="card card--cap" data-o="sgsi-cap-${i}"><h4 class="card__title">${esc(c.title)}</h4><p class="card__text">${esc(c.text)}</p></article>`)
           .join("")}
       </div>
+
+      <div class="hud hud--top" data-hud="cidsi-areas-head">
+        ${label("03", SG.areas.kicker)}
+        <h4 class="h-sub">${esc(SG.areas.title)}</h4>
+      </div>
+      <div class="grid grid--4 cidsi-areas" data-wrap aria-label="${esc(SG.areas.label)}">
+        ${SG.areas.items
+          .map(
+            (a, i) =>
+              `<article class="card card--area" data-o="cidsi-area-${i}"><span class="card__num">${String(i + 1).padStart(2, "0")}</span><h5 class="card__title">${esc(a.title)}</h5><p class="card__text">${esc(a.text)}</p></article>`,
+          )
+          .join("")}
+      </div>
+
+      <div class="hud hud--top" data-hud="cidsi-feat-head">
+        ${label("03", SG.features.kicker)}
+        <h4 class="h-sub">${esc(SG.features.title)}</h4>
+      </div>
+      <div class="grid grid--4" data-wrap aria-label="${esc(SG.features.label)}">
+        ${SG.features.items
+          .map(
+            (d, i) =>
+              `<article class="card card--deliverable card--feature" data-o="cidsi-feat-${i}"><span class="card__num">${esc(d.n)}</span><h5 class="card__title">${esc(d.title)}</h5><p class="card__text">${esc(d.text)}</p><p class="card__strong">${esc(d.strong)}</p></article>`,
+          )
+          .join("")}
+      </div>
     </section>
 
     <section class="sec" id="${SA.id}" aria-labelledby="${SA.id}-title">
@@ -636,7 +685,7 @@ export function renderApp({ base = "/" } = {}) {
       </div>
       <div class="actions actions--center">
         ${btn({ label: C.cta.label, href: "#contacto" }, "primary")}
-        <a class="btn btn--ghost" href="#paquetes">Ver paquetes${arrow}</a>
+        <a class="btn btn--ghost" href="#${PK.id}">${esc(T.start)}${arrow}</a>
       </div>
     </div>
 
@@ -686,11 +735,11 @@ export function renderApp({ base = "/" } = {}) {
           </select>
         </label>
         <label class="full">${esc(FM.message)}<textarea name="message" rows="3" maxlength="1200" placeholder="${esc(FM.messagePlaceholder)}"></textarea></label>
-        <label class="check full"><input name="consent" type="checkbox" required /><span>${esc(FM.consentBefore)}<a href="${base}privacidad/">${esc(FM.consentLink)}</a>${esc(FM.consentAfter)}</span></label>
+        <label class="check full"><input name="consent" type="checkbox" required /><span>${esc(FM.consentBefore)}<a href="${root}privacidad/">${esc(FM.consentLink)}</a>${esc(FM.consentAfter)}</span></label>
         <label class="check full"><input name="marketing" type="checkbox" /><span>${esc(FM.marketing)}</span></label>
         <button class="btn btn--primary full" type="submit" data-magnetic>${esc(FM.submit)}${arrow}</button>
         <p class="form-note full" data-form-note role="status" aria-live="polite">${esc(FM.note)}</p>
-        <p class="form-privacy full">${esc(privacyShort(legal))} <a href="${base}privacidad/">${esc(FM.privacyMore)}</a>.</p>
+        <p class="form-privacy full">${esc(privacyShort(legal))} <a href="${root}privacidad/">${esc(FM.privacyMore)}</a>.</p>
       </form>
       </div>
     </section>
@@ -734,7 +783,7 @@ export function renderApp({ base = "/" } = {}) {
             </fieldset>`,
               )
               .join("")}
-            <button class="btn btn--primary" type="submit">Ver mi resultado${arrow}</button>
+            <button class="btn btn--primary" type="submit">${esc(T.seeResult)}${arrow}</button>
           </form>
           <div class="tool-result" data-quiz-result hidden></div>
         </div>
@@ -752,7 +801,7 @@ export function renderApp({ base = "/" } = {}) {
             </fieldset>`,
               )
               .join("")}
-            <button class="btn btn--primary" type="submit">Ver recomendación${arrow}</button>
+            <button class="btn btn--primary" type="submit">${esc(T.seeRec)}${arrow}</button>
           </form>
           <div class="tool-result" data-selector-result hidden></div>
         </div>
@@ -788,7 +837,7 @@ export function renderApp({ base = "/" } = {}) {
                 ${RP.rows
                   .map(
                     ([f, r, a]) =>
-                      `<tr><td>${esc(f)}</td><td><span class="risk risk--${r === "Alto" ? "high" : r === "Medio" ? "mid" : "low"}">${esc(r)}</span></td><td>${esc(a)}</td></tr>`,
+                      `<tr><td>${esc(f)}</td><td><span class="risk risk--${RISK[r] || "low"}">${esc(r)}</span></td><td>${esc(a)}</td></tr>`,
                   )
                   .join("")}
               </tbody>
@@ -799,7 +848,7 @@ export function renderApp({ base = "/" } = {}) {
           <div class="card__icon">${icon("file-lock")}</div>
           <h3 class="card__title">${esc(R.checklist.title)}</h3>
           <p class="card__text">${esc(R.checklist.text)}</p>
-          <a class="card__cta" href="${base}checklist/">${esc(R.checklist.cta)}${arrow}</a>
+          <a class="card__cta" href="${root}checklist/">${esc(R.checklist.cta)}${arrow}</a>
         </article>
       </div>
     </section>
@@ -823,24 +872,29 @@ export function renderApp({ base = "/" } = {}) {
 }
 
 /** Página legal (aviso de privacidad o términos de uso). */
-export function renderLegal({ base = "/", kind = "privacy" } = {}) {
-  const doc = kind === "terms" ? terms(legal) : privacy(legal, { phone: C.site.phone });
+export function renderLegal({ base = "/", kind = "privacy", lang = "es" } = {}) {
+  const { C, G, T } = pack(lang);
+  const root = rootOf(base, lang);
+  const { legal } = G;
+  const doc = kind === "terms" ? G.terms(legal) : G.privacy(legal, { phone: C.site.phone });
+  const M = T.measure;
   const block = (b) => {
     if (typeof b === "string") return `<p>${esc(b)}</p>`;
     if (b.h) return `<h3>${esc(b.h)}</h3>`;
     if (b.list) return `<ul>${b.list.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+    // legal-page.js cambia estado y botón con los textos de los data-*.
     if (b.measure)
-      return `<div class="measure" data-measure><p>Medición del sitio en este navegador: <strong data-measure-state>activa</strong></p><button class="btn btn--ghost btn--sm" type="button" data-measure-toggle>Desactivar medición</button></div>`;
+      return `<div class="measure" data-measure data-on="${esc(M.on)}" data-off="${esc(M.off)}" data-blocked="${esc(M.blocked)}" data-enable="${esc(M.enable)}" data-disable="${esc(M.disable)}"><p>${esc(M.label)} <strong data-measure-state>${esc(M.on)}</strong></p><button class="btn btn--ghost btn--sm" type="button" data-measure-toggle>${esc(M.disable)}</button></div>`;
     return "";
   };
-  const other = kind === "terms" ? { href: `${base}privacidad/`, label: "Aviso de privacidad" } : { href: `${base}terminos/`, label: "Términos de uso" };
+  const other = kind === "terms" ? { href: `${root}privacidad/`, label: T.privacy } : { href: `${root}terminos/`, label: T.terms };
   return `
   <article class="legal-doc">
-    <p class="label"><span class="label__t">Legal</span></p>
+    <p class="label"><span class="label__t">${esc(T.legal)}</span></p>
     <h1 class="h-section">${esc(doc.title)}</h1>
     <p class="lede">${esc(doc.lede)}</p>
-    <p class="legal-doc__meta">Última actualización: <time datetime="${legal.updatedISO}">${esc(legal.updated)}</time></p>
-    <nav class="legal-doc__toc" aria-label="Contenido">
+    <p class="legal-doc__meta">${esc(T.updated)} <time datetime="${legal.updatedISO}">${esc(legal.updated)}</time></p>
+    <nav class="legal-doc__toc" aria-label="${esc(T.toc)}">
       <ol>${doc.sections.map((s) => `<li><a href="#${s.id}">${esc(s.h.replace(/^\d+\.\s*/, ""))}</a></li>`).join("")}</ol>
     </nav>
     ${doc.sections.map((s) => `<section id="${s.id}" aria-labelledby="${s.id}-h"><h2 id="${s.id}-h">${esc(s.h)}</h2>${s.body.map(block).join("")}</section>`).join("")}
@@ -849,12 +903,14 @@ export function renderLegal({ base = "/", kind = "privacy" } = {}) {
 }
 
 /** Checklist imprimible para PyMEs. */
-export function renderChecklist({ base = "/" } = {}) {
+export function renderChecklist({ base = "/", lang = "es" } = {}) {
+  const { C, T } = pack(lang);
+  const root = rootOf(base, lang);
   const K = C.checklist;
   let n = 0;
   return `
   <article class="legal-doc checklist">
-    <p class="label"><span class="label__t">Recurso gratuito</span></p>
+    <p class="label"><span class="label__t">${esc(T.freeResource)}</span></p>
     <h1 class="h-section">${esc(K.title)}</h1>
     <p class="lede">${esc(K.lede)}</p>
     <button class="btn btn--primary btn--sm checklist__print" type="button" data-print>${esc(K.print)}</button>
@@ -867,27 +923,53 @@ export function renderChecklist({ base = "/" } = {}) {
     </section>`,
       )
       .join("")}
-    <p class="checklist__cta">${esc(K.cta)} <a class="btn btn--primary btn--sm" href="${base}#contacto">${esc(K.ctaLink)}${ARROW}</a></p>
+    <p class="checklist__cta">${esc(K.cta)} <a class="btn btn--primary btn--sm" href="${root}#contacto">${esc(K.ctaLink)}${ARROW}</a></p>
   </article>`;
 }
 
 /**
- * Barra superior, indicador de capítulos y pie. `home` antepone la ruta del inicio a las
- * anclas (páginas legales: los enlaces vuelven a la página principal).
+ * Selector de idioma (arriba a la derecha). Cada opción es un enlace a la misma página en
+ * el otro idioma: funciona sin JS; con JS (ui/lang.js) conserva el punto del recorrido.
+ * `page`: ruta de la página dentro del idioma ("" el inicio, "privacidad/", …).
  */
-export function renderChrome({ base = "/", home = "" } = {}) {
+function langSwitch({ base, lang, page, T }) {
+  const cur = LANGS[lang];
+  const globe = `<svg class="lang__globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" /></svg>`;
+  const caret = `<svg class="lang__caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>`;
+  const items = Object.entries(LANGS)
+    .map(
+      ([k, L]) =>
+        `<li><a href="${base}${L.dir}${page}" hreflang="${L.code}" lang="${L.code}" data-lang-link="${k}"${k === lang ? ' aria-current="true"' : ""}><span class="lang__code">${L.short}</span>${esc(L.name)}</a></li>`,
+    )
+    .join("");
+  return `<div class="lang" data-lang>
+        <button class="lang__btn" type="button" aria-expanded="false" aria-controls="lang-menu" data-lang-toggle aria-label="${esc(`${T.language}: ${cur.name}`)}">${globe}<span>${cur.short}</span>${caret}</button>
+        <ul class="lang__menu" id="lang-menu" data-lang-menu hidden>${items}</ul>
+      </div>`;
+}
+
+/**
+ * Barra superior, indicador de capítulos y pie. `home` antepone la ruta del inicio a las
+ * anclas (páginas legales: los enlaces vuelven a la página principal); `page` es la ruta
+ * de la página actual dentro del idioma, para el selector de idioma.
+ */
+export function renderChrome({ base = "/", home = "", lang = "es", page = "" } = {}) {
+  const { C, G, T } = pack(lang);
+  const root = rootOf(base, lang);
+  const { legal } = G;
   const A = (p) => `${base}assets/${p}`;
-  const waHref = wa(C.whatsapp.message);
+  const waHref = waOf(C, C.whatsapp.message);
   return {
     header: `
-  <a class="skip-link" href="${home ? "#contenido" : "#contacto"}">${home ? "Saltar al contenido" : "Saltar a contacto"}</a>
+  <a class="skip-link" href="${home ? "#contenido" : "#contacto"}">${esc(home ? T.skipContent : T.skipContact)}</a>
   <header class="topbar" data-topbar>
-    <a class="topbar__logo" href="${home || "#inicio"}" aria-label="DOGUI inicio">
+    <a class="topbar__logo" href="${home || "#inicio"}" aria-label="${esc(T.home)}">
       <img src="${A("logo-lockup-dark.svg")}" alt="DOGUI" width="92" height="30" />
     </a>
     <div class="topbar__right">
+      ${langSwitch({ base, lang, page, T })}
       <button class="topbar__menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
-        <span class="topbar__menu-icon" aria-hidden="true"><i></i><i></i></span><span>Menú</span>
+        <span class="topbar__menu-icon" aria-hidden="true"><i></i><i></i></span><span>${esc(T.menu)}</span>
       </button>
       <a class="btn btn--primary btn--sm" href="${esc(home + C.cta.href)}" data-magnetic>${esc(C.cta.label)}<span class="btn__arrow" aria-hidden="true">→</span></a>
     </div>
@@ -907,18 +989,18 @@ export function renderChrome({ base = "/", home = "" } = {}) {
   </header>
   ${waHref ? `<a class="wa-float" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(C.whatsapp.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span>${esc(C.whatsapp.label)}</span></a>` : ""}`,
     chapters: `
-  <nav class="chapters" aria-label="Capítulos" data-chapters>
+  <nav class="chapters" aria-label="${esc(T.chapters)}" data-chapters>
     ${C.chapters.map((c) => `<a href="#${c.id === "contacto" ? "cierre" : c.id}" data-chapter-link="${c.id}">${esc(c.label)}</a>`).join('<span aria-hidden="true">·</span>')}
   </nav>`,
     footer: `
   <footer class="footer">
-    <a class="footer__logo" href="${home || "#inicio"}" aria-label="DOGUI inicio"><img src="${A("logo-lockup-dark.svg")}" alt="DOGUI" width="154" height="50" loading="lazy" /></a>
+    <a class="footer__logo" href="${home || "#inicio"}" aria-label="${esc(T.home)}"><img src="${A("logo-lockup-dark.svg")}" alt="DOGUI" width="154" height="50" loading="lazy" /></a>
     <p>${esc(C.footer.text)}</p>
     <a class="footer__link" href="${esc(home + C.footer.link.href)}">${esc(C.footer.link.label)}<span class="btn__arrow" aria-hidden="true">→</span></a>
-    <nav class="footer__legal" aria-label="Legal">
-      ${C.footer.legal.map((l) => `<a href="${base}${l.path}">${esc(l.label)}</a>`).join("")}
+    <nav class="footer__legal" aria-label="${esc(T.legal)}">
+      ${C.footer.legal.map((l) => `<a href="${root}${l.path}">${esc(l.label)}</a>`).join("")}
     </nav>
-    <p class="footer__copy">© ${legal.updatedISO.slice(0, 4)} ${esc(legal.owner)}. Todos los derechos reservados.</p>
+    <p class="footer__copy">© ${legal.updatedISO.slice(0, 4)} ${esc(legal.owner)}. ${esc(T.rights)}</p>
   </footer>`,
   };
 }

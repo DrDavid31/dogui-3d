@@ -135,7 +135,8 @@ textarea {
 }
 
 .h-chapter {
-  font-size: clamp(56px, 8.4vw, 120px);
+  /* En celulares de 320 px «Automatizar» no cabía a 56 px: baja con el ancho. */
+  font-size: clamp(min(56px, 15.5vw), 8.4vw, 120px);
   line-height: 0.9;
   letter-spacing: -0.045em;
 }

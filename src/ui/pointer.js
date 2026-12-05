@@ -4,7 +4,7 @@ const INTERACTIVE = "a, button, input, select, textarea, label, [data-lift]";
 
 /**
  * Puntero: posición normalizada para el parallax de cámara, halo naranja sobre
- * elementos interactivos, botones magnéticos y tarjetas de paquete que se acercan.
+ * elementos interactivos, botones magnéticos y tarjetas que se acercan.
  */
 export function initPointer({ motion = true } = {}) {
   const pointer = { x: 0, y: 0, nx: 0, ny: 0 };
@@ -54,7 +54,7 @@ export function initPointer({ motion = true } = {}) {
       { passive: true },
     );
 
-    // Tarjetas con data-lift (paquetes): se acercan mientras el mouse está encima.
+    // Tarjetas con data-lift: se acercan mientras el mouse está encima.
     document.addEventListener(
       "pointermove",
       (e) => {

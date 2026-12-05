@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { paquetes } from "../../content/content.js";
+import { C } from "../../content/i18n.js";
+
+const { paquetes } = C;
 
 // Capítulo 04 · Contacto (fondo claro): paquetes, cierre con el logo 3D y formulario.
 const deg = THREE.MathUtils.degToRad;
@@ -35,7 +37,7 @@ export const contacto = {
     const logo = dir.get("c3-logo");
     this.chapterFrom = pkg.t - 60;
     anchors.set("cierre", pkg.t);
-    anchors.set("paquetes", pkg.t);
+    anchors.set(paquetes.id, pkg.t);
     anchors.set("contacto", contact.t);
 
     // Título del capítulo durante el final de la transición del logo.

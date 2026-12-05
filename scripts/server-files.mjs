@@ -44,6 +44,9 @@ export function notFoundPage({ base, email }) {
       .btn--primary { background: #ff6b00; color: #0a0a0a; }
       .btn--ghost { border: 1px solid rgb(255 255 255 / 0.18); color: #f7f7f5; }
       a.btn:focus-visible { outline: 2px solid #ff6b00; outline-offset: 3px; }
+      .en { margin-top: 48px; padding-top: 32px; border-top: 1px solid rgb(255 255 255 / 0.12); }
+      .en h2 { margin: 0 0 12px; font-size: 22px; letter-spacing: -0.02em; }
+      .en p { margin-bottom: 20px; }
     </style>
   </head>
   <body>
@@ -56,6 +59,13 @@ export function notFoundPage({ base, email }) {
         <a class="btn btn--primary" href="${base}">Volver al inicio</a>
         <a class="btn btn--ghost" href="mailto:${esc(email)}">Escribir a ${esc(email)}</a>
       </div>
+      <section class="en" lang="en-US">
+        <h2>This page doesn't exist.</h2>
+        <p>The link may be mistyped, or the page may have moved. You'll find all of DOGUI's services on the home page.</p>
+        <div class="actions">
+          <a class="btn btn--ghost" href="${base}en/">Go to the English site</a>
+        </div>
+      </section>
     </main>
   </body>
 </html>

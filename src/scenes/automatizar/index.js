@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { productos, sgsi, saas } from "../../content/content.js";
+import { C } from "../../content/i18n.js";
+
+const { productos, sgsi, saas } = C;
 
 // Capítulo 03 · Automatizar (fondo negro): hiperespacio, SOAR, catálogo, CIDSI,
 // software propio, contadores y transición al logo (negro → gris → blanco).
@@ -29,12 +31,19 @@ export const automatizar = {
     S("c3-prod", look(V(O.x, 160, z - 1600), 0, -2), { drift: [0, 0, -120], hold: 60 });
     S("c3-sgsi", look(V(O.x, 160, z - 3200), 0, -2), { drift: [0, 0, -120], hold: 60 });
     S("c3-sgsi-cap", look(V(O.x, 160, z - 4600), 0, -2), { drift: [0, 0, -120] });
-    S("c3-saas", look(V(O.x, 160, z - 6000), 0, -2), { drift: [0, 0, -160] });
-    for (let i = 0; i < 4; i++) S(`c3-saas-${i}`, look(V(O.x, 160, z - 7600 - i * 1700), 0, -2), { drift: [0, 0, -200], hold: 50, travel: 50 });
-    S("c3-counters", look(V(O.x, 160, z - 15000), 0, -2), { drift: [0, 0, -140], hold: 60, travel: 60 });
+    // CIDSI a fondo: sus 16 áreas (dos paradas de 8) y lo que lo distingue (dos de 4).
+    S("c3-cidsi-a1", look(V(O.x, 160, z - 6000), 0, -2), { drift: [0, 0, -120], hold: 60 });
+    S("c3-cidsi-a2", look(V(O.x, 160, z - 7400), 0, -2), { drift: [0, 0, -120], hold: 60 });
+    S("c3-cidsi-f1", look(V(O.x, 160, z - 8800), 0, -2), { drift: [0, 0, -120], hold: 56 });
+    S("c3-cidsi-f2", look(V(O.x, 160, z - 10200), 0, -2), { drift: [0, 0, -120], hold: 56 });
+    // Lo que sigue (software propio, contadores y logo) va 5600 más adelante.
+    const z2 = z - 5600;
+    S("c3-saas", look(V(O.x, 160, z2 - 6000), 0, -2), { drift: [0, 0, -160] });
+    for (let i = 0; i < 4; i++) S(`c3-saas-${i}`, look(V(O.x, 160, z2 - 7600 - i * 1700), 0, -2), { drift: [0, 0, -200], hold: 50, travel: 50 });
+    S("c3-counters", look(V(O.x, 160, z2 - 15000), 0, -2), { drift: [0, 0, -140], hold: 60, travel: 60 });
     // Transición al logo: el fondo pasa de negro a gris y a blanco.
-    this.LOGO = V(O.x, 200, z - 18600);
-    S("c3-logo", { pos: [O.x, 260, z - 16300], target: [O.x, 200, z - 18600] }, { drift: [0, -20, -500], driftTarget: [0, 0, 0], hold: 76, travel: 60 });
+    this.LOGO = V(O.x, 200, z2 - 18600);
+    S("c3-logo", { pos: [O.x, 260, z2 - 16300], target: [O.x, 200, z2 - 18600] }, { drift: [0, -20, -500], driftTarget: [0, 0, 0], hold: 76, travel: 60 });
   },
 
   layout(ctx) {
@@ -92,6 +101,26 @@ export const automatizar = {
     hud.add(q('[data-hud="sgsi-head"]'), { show: W("c3-sgsi") });
     dom.add(q('[data-o="sgsi-console"]'), { anchor: F("c3-sgsi"), pose: { x: 380, y: -30, z: 0 }, show: shift(W("c3-sgsi"), 8), from: { x: 200, z: 420, ry: -30, o: 0 } });
     sgsi.capabilities.forEach((_, i) => card(`sgsi-cap-${i}`, "c3-sgsi-cap", { x: -495 + i * 330, y: i % 2 ? -20 : 20, z: i % 2 ? 60 : 0, s: 0.96 }, i * 6));
+
+    // Las 16 áreas: dos parrillas de 4 × 2 bajo su encabezado.
+    hud.add(q('[data-hud="cidsi-areas-head"]'), { show: [dir.get("c3-cidsi-a1").t - 34, dir.get("c3-cidsi-a1").t, dir.get("c3-cidsi-a2").end - 10, dir.get("c3-cidsi-a2").end + 20] });
+    const colX = [-450, -150, 150, 450];
+    sgsi.areas.items.forEach((_, i) => {
+      const id = i < 8 ? "c3-cidsi-a1" : "c3-cidsi-a2";
+      const k = i % 8;
+      const col = k % 4;
+      const row = Math.floor(k / 4);
+      card(`cidsi-area-${i}`, id, { x: colX[col], y: row ? -175 : 25, z: col % 2 ? 50 : 0, s: 0.94 }, k * 3, { y: row ? -320 : 220, z: 520, rx: row ? 18 : -18, o: 0 }, { z: -900, o: 0 });
+    });
+
+    // Lo que distingue a CIDSI: dos filas de cuatro, como los entregables del vCISO.
+    hud.add(q('[data-hud="cidsi-feat-head"]'), { show: [dir.get("c3-cidsi-f1").t - 34, dir.get("c3-cidsi-f1").t, dir.get("c3-cidsi-f2").end - 10, dir.get("c3-cidsi-f2").end + 20] });
+    const row4 = [-560, -187, 187, 560];
+    sgsi.features.items.forEach((_, i) => {
+      const id = i < 4 ? "c3-cidsi-f1" : "c3-cidsi-f2";
+      const k = i % 4;
+      card(`cidsi-feat-${i}`, id, { x: row4[k] * 0.98, y: (k % 2 ? -12 : 12) - 50, z: k % 2 ? 80 : 0, s: 0.92 }, k * 6);
+    });
 
     // Software DOGUI: cuatro grupos pasan volando junto a la cámara.
     hud.add(q('[data-hud="saas-head"]'), { show: W("c3-saas") });

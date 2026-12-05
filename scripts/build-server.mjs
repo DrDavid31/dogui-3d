@@ -12,6 +12,7 @@ if (!/^https?:\/\/[^/]+\//.test(siteUrl)) siteUrl = siteUrl.replace(/\/?$/, "/")
 const host = new URL(siteUrl).host;
 
 console.log(`Sitio para ${siteUrl}`);
+execSync("node scripts/i18n-check.mjs", { cwd: root, stdio: "inherit" });
 execSync("npx vite build", {
   cwd: root,
   stdio: "inherit",

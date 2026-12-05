@@ -4,7 +4,9 @@ import { ramp, yieldTask } from "../../core/timeline.js";
 import { M, ORANGE, glow, fatLines } from "../shared/materials.js";
 import { speedLines, letters3d, text3d, beacon, gear, shieldCheck, cpuCore, pdcaRing, logoTile, dust, gridFloor } from "../shared/ops.js";
 import { darkLight } from "../shared/lights.js";
-import { saas } from "../../content/content.js";
+import { C, lang } from "../../content/i18n.js";
+
+const { saas } = C;
 
 const at = (frame, pose) => new THREE.Vector3().setFromMatrixPosition(placeInView(frame, pose));
 const quatOf = (frame, rx = 0, ry = 0, rz = 0) => new THREE.Quaternion().setFromRotationMatrix(frame).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)));
@@ -55,7 +57,7 @@ export async function buildAutomatizar(ctx, scene) {
   await yieldTask();
   // ── AUTOMATIZAR: letras blancas con bordes naranjas desde el punto de fuga ─
   const white = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.35, metalness: 0.1, emissive: 0xffffff, emissiveIntensity: 0.08, envMapIntensity: 1 });
-  const word = await letters3d("AUTOMATIZAR", { size: 540, depth: 150, gap: 50, material: white });
+  const word = await letters3d(lang === "en" ? "AUTOMATE" : "AUTOMATIZAR", { size: 540, depth: 150, gap: 50, material: white });
   const edgeMat = new THREE.LineBasicMaterial({ color: ORANGE, toneMapped: false });
   word.items.forEach((mesh) => {
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), edgeMat);
@@ -65,10 +67,12 @@ export async function buildAutomatizar(ctx, scene) {
   word.group.position.set(scene.O.x, -240, scene.LETTERS_Z);
   add(word.group, [intro.t - 62, S("c3-soar").t + 10], (t) => {
     const k = ramp(t, intro.t - 60, intro.end - 30);
+    // Desde el centro de la palabra hacia los extremos (mid = 5 en AUTOMATIZAR).
+    const mid = (word.items.length - 1) / 2;
     word.items.forEach((it, i) => {
-      const d = Math.abs(i - 5) / 5;
+      const d = Math.abs(i - mid) / mid;
       it.position.z = (1 - ramp(t, intro.t - 60 + d * 30, intro.end - 40)) * -3000;
-      it.rotation.y = (1 - k) * (i - 5) * 0.08;
+      it.rotation.y = (1 - k) * (i - mid) * 0.08;
     });
   });
 

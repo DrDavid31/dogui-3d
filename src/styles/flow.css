@@ -150,13 +150,6 @@
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
-.plans {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
 .steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -192,8 +185,7 @@
 
 .card--accent,
 .card--tem,
-.card--deliver,
-.card--focus {
+.card--deliver {
   max-width: 720px;
 }
 
@@ -289,7 +281,6 @@
 /* La siguiente tarjeta asoma por la derecha (se entiende que se desliza) y la página
    queda en la mitad de alto. carousels.js agrega los puntos de posición. */
 @media (max-width: 700px) {
-  .plans,
   .steps,
   .grid {
     grid-template-columns: none;
@@ -306,22 +297,15 @@
     scrollbar-width: none;
   }
 
-  .plans::-webkit-scrollbar,
   .steps::-webkit-scrollbar,
   .grid::-webkit-scrollbar {
     display: none;
   }
 
-  .plans > *,
   .steps > *,
   .grid > * {
     min-width: 0;
     scroll-snap-align: start;
-  }
-
-  /* Los planes miden muy distinto: cada uno a su altura (sin huecos grandes). */
-  .plans {
-    align-items: start;
   }
 
   .dots {

@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { placeInView, lookMatrix } from "../../core/camera.js";
-import { exposicion, pyme, awareness } from "../../content/content.js";
+import { C, lang } from "../../content/i18n.js";
+
+const { exposicion, pyme, awareness } = C;
 
 // ── Utilidades de encuadre ────────────────────────────────────────────────
 const deg = THREE.MathUtils.degToRad;
@@ -14,8 +16,10 @@ const worldPos = (frame, pose) => new THREE.Vector3().setFromMatrixPosition(plac
 
 // Letras de la transición: dónde están y por qué hueco pasa la cámara.
 // Tamaño pensado para que la palabra completa quepa en pantalla (≈ 3/4 del ancho a 16:10)
-// y la frase de riesgo quede debajo; la cámara después pasa por el hueco entre E y C.
-export const LETTERS = { word: "DETECTAR", z: 0, y: -150, height: 520, depth: 140, gap: 80, passIndex: 3, x: 0 };
+// y la frase de riesgo quede debajo; la cámara después pasa por el hueco central
+// (DETE|CTAR en español, DET|ECT en inglés).
+const WORD = lang === "en" ? { word: "DETECT", passIndex: 2 } : { word: "DETECTAR", passIndex: 3 };
+export const LETTERS = { ...WORD, z: 0, y: -150, height: 520, depth: 140, gap: 80, x: 0 };
 
 export const detectar = {
   id: "detectar",
@@ -36,8 +40,7 @@ export const detectar = {
     S("c1-monitor", { pos: GL.clone().add(new THREE.Vector3(-380, 300, 2150)).toArray(), target: GL.clone().add(new THREE.Vector3(40, -70, 0)).toArray() }, { drift: [240, -20, -60], driftTarget: [40, 0, 0], hold: 72 });
     S("c1-deliver", aim([GL.x + 300, 70, GL.z - 1400], -6), { drift: [0, 0, -120] });
     S("c1-flow", aim([GL.x + 700, 30, GL.z - 2850], 20), { drift: [-140, 0, -160], hold: 60 });
-    S("c1-plans", aim([GL.x + 350, 40, GL.z - 4300], 2), { drift: [0, 0, -110], hold: 60 });
-    const py = S("c1-pyme", aim([GL.x + 250, 90, GL.z - 5850], 8, -1), { drift: [-30, 0, -110], hold: 66 });
+    const py = S("c1-pyme", aim([GL.x + 250, 90, GL.z - 4300], 8, -1), { drift: [-30, 0, -110], hold: 66 });
     // Teléfono: fijo en el encuadre de PyME; los tres clusters giran a su alrededor.
     const P = worldPos(frameOf(py), { x: 120, y: -10, z: 420 });
     this.PHONE = P;
@@ -47,15 +50,13 @@ export const detectar = {
     S("c1-cl2", around([1750, 180, 900], [620, 10, -420]), { drift: [40, 0, -70] });
     const X = P.x;
     const Z = P.z;
-    S("c1-pkg", aim([X + 1350, 40, Z - 3000], -6), { drift: [0, 0, -110], hold: 60 });
-    S("c1-aw", aim([X + 1150, 60, Z - 4550], 6), { drift: [-20, 0, -110], hold: 60 });
-    S("c1-aw-sum", aim([X + 950, 70, Z - 5950], 0), { drift: [0, 0, -110], hold: 56 });
-    S("c1-aw-plans", aim([X + 750, 40, Z - 7350], -3), { drift: [0, 0, -110], hold: 60 });
-    S("c1-aw-wa", aim([X + 650, 60, Z - 8750], 5), { drift: [-20, 0, -110] });
-    S("c1-courses", aim([X + 550, 40, Z - 10150], 0), { drift: [0, 0, -120], hold: 66 });
+    S("c1-aw", aim([X + 1150, 60, Z - 3000], 6), { drift: [-20, 0, -110], hold: 60 });
+    S("c1-aw-sum", aim([X + 950, 70, Z - 4400], 0), { drift: [0, 0, -110], hold: 56 });
+    S("c1-aw-wa", aim([X + 650, 60, Z - 5800], 5), { drift: [-20, 0, -110] });
+    S("c1-courses", aim([X + 550, 40, Z - 7200], 0), { drift: [0, 0, -120], hold: 66 });
     // Transición: letras gigantes DETECTAR; la cámara pasa por el hueco entre dos letras.
     LETTERS.x = X + 500;
-    LETTERS.z = Z - 14050;
+    LETTERS.z = Z - 11100;
     const passX = LETTERS.x;
     // La mira queda bajo las letras: la palabra se ve en la mitad superior.
     S("c1-letters", { pos: [passX + 20, 130, LETTERS.z + 3900], target: [passX, -230, LETTERS.z - 200] }, { drift: [-10, 0, -500], hold: 80, travel: 60 });
@@ -183,17 +184,6 @@ export const detectar = {
       });
     }
 
-    // Planes Leak Monitor / Plus / Dark Web Pro con profundidad escalonada.
-    const fp = F("c1-plans");
-    const wp = W("c1-plans");
-    [
-      { x: -370, y: 10, z: 170 },
-      { x: 0, y: 20, z: -60 },
-      { x: 370, y: 10, z: 170 },
-    ].forEach((pose, i) =>
-      dom.add(q(`[data-o="tem-plan-${i}"]`), { anchor: fp, pose, show: [wp[0] + i * 8, wp[1] + i * 8, wp[2], wp[3]], from: { y: -200, z: 500, rx: -20, o: 0 } }),
-    );
-
     // ── PyME + WhatsApp Security Assistant ─────────────────────────────
     const fy = F("c1-pyme");
     const wy = W("c1-pyme");
@@ -229,26 +219,6 @@ export const detectar = {
       });
     });
 
-    // Paquete fuerte + 5 paquetes PyME.
-    const fk = F("c1-pkg");
-    const wk = W("c1-pkg");
-    dom.add(q('[data-o="pyme-focus"]'), { anchor: fk, pose: { x: -440, y: 0, z: 0 }, show: wk, from: { x: -200, z: 400, ry: 30, o: 0 } });
-    const pkgPoses = [
-      { x: -60, y: 160 },
-      { x: 205, y: 160 },
-      { x: 470, y: 160 },
-      { x: 70, y: -175 },
-      { x: 335, y: -175 },
-    ];
-    pkgPoses.forEach((p, i) =>
-      dom.add(q(`[data-o="pyme-pkg-${i}"]`), {
-        anchor: fk,
-        pose: { ...p, z: i * 20 },
-        show: [wk[0] + i * 6, wk[1] + i * 6, wk[2], wk[3]],
-        from: { y: p.y - 200, z: 500, rx: -25, o: 0 },
-      }),
-    );
-
     // ── Awareness ──────────────────────────────────────────────────────
     const fa = F("c1-aw");
     const wa = W("c1-aw");
@@ -258,16 +228,6 @@ export const detectar = {
     const ws = W("c1-aw-sum");
     dom.add(q('[data-o="aw-sum-1"]'), { anchor: fs, pose: { x: -240, y: 20, z: -120, s: 1.08 }, show: ws, from: { x: -200, z: 400, ry: 35, o: 0 } });
     dom.add(q('[data-o="aw-sum-2"]'), { anchor: fs, pose: { x: 240, y: 0, z: -120, s: 1.08 }, show: [ws[0] + 8, ws[1] + 8, ws[2], ws[3]], from: { x: 200, z: 400, ry: -35, o: 0 } });
-
-    const fap = F("c1-aw-plans");
-    const wap = W("c1-aw-plans");
-    [
-      { x: -370, y: 0, z: 160 },
-      { x: 0, y: 10, z: -60 },
-      { x: 370, y: 0, z: 160 },
-    ].forEach((pose, i) =>
-      dom.add(q(`[data-o="aw-plan-${i}"]`), { anchor: fap, pose, show: [wap[0] + i * 8, wap[1] + i * 8, wap[2], wap[3]], from: { y: -200, z: 500, rx: -20, o: 0 } }),
-    );
 
     const fw = F("c1-aw-wa");
     const ww = W("c1-aw-wa");

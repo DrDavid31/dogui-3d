@@ -137,25 +137,6 @@ export async function buildDetectar(ctx, scene) {
   add(pipe.group, [flow.t - 110, flow.end + 30], (t, clock) => pipe.update(clock));
 
   await yieldTask();
-  // ── Planes: capas de defensa (1, 2 y 3 anillos) detrás de cada tarjeta ──
-  const plans = S("c1-plans");
-  const fPlans = F("c1-plans");
-  const layers = new THREE.Group();
-  const D2 = 1236;
-  [-370, 0, 370].forEach((X, i) => {
-    const z = 520;
-    const c = at(fPlans, { x: (X * (D2 + z)) / D2, y: (-20 * (D2 + z)) / D2, z });
-    for (let k = 0; k <= i; k++) {
-      const R = 300 + k * 70;
-      const ring = fatLines(arcPoints(R, -0.5, Math.PI * 1.25), { color: k === i ? 0xff6b00 : 0x9a9893, width: k === i ? 2.2 : 1.4, opacity: 0.95 });
-      ring.position.copy(c);
-      ring.quaternion.copy(quatOf(fPlans, Math.PI / 2));
-      layers.add(ring);
-    }
-  });
-  add(layers, [plans.t - 40, plans.end + 30]);
-
-  await yieldTask();
   // ── PyME: teléfono protegido por un escudo hexagonal ───────────────────
   const pyme = S("c1-pyme");
   const ph = phoneModel();
@@ -199,7 +180,6 @@ export async function buildDetectar(ctx, scene) {
   await yieldTask();
   // ── Awareness: el factor humano pasa de "en riesgo" a "capacitado" ─────
   const aw = S("c1-aw");
-  const awPlans = S("c1-aw-plans");
   const people = crowd({ cols: 4, rows: 3, gap: 150 });
   const fSum = F("c1-aw-sum");
   people.group.position.copy(at(fSum, { x: 0, y: -360, z: 1100 }));
@@ -214,10 +194,10 @@ export async function buildDetectar(ctx, scene) {
   const rand = rng(21);
   const drifting = [];
   const D1 = 1236;
-  const along = dir.list.filter((s) => s.id.startsWith("c1-") && !["c1-letters", "c1-through", "c1-intro", "c1-courses"].includes(s.id));
-  along.forEach((s, i) => {
-    const make = ARTIFACTS[i % ARTIFACTS.length];
-    const o = make();
+  // Orden original de las paradas, incluidas las de planes que ya no existen: así cada
+  // parada conserva su artefacto, su esquina y su giro (los aleatorios se consumen igual).
+  const ORDER = ["c1-tem", "c1-monitor", "c1-deliver", "c1-flow", "c1-plans", "c1-pyme", "c1-cl0", "c1-cl1", "c1-cl2", "c1-pkg", "c1-aw", "c1-aw-sum", "c1-aw-plans", "c1-aw-wa"];
+  ORDER.forEach((id, i) => {
     // Pantalla: esquina superior/inferior derecha o borde superior izquierdo.
     const spots = [
       [760, 330],
@@ -227,11 +207,17 @@ export async function buildDetectar(ctx, scene) {
     ];
     const [X, Y] = spots[i % spots.length];
     const z = 1500 + rand() * 1100;
+    const size = 1.6 + rand() * 0.6;
+    const rot = [rand() * 0.8 - 0.4, rand() * 6, rand() * 0.6 - 0.3];
+    const spin = (rand() - 0.5) * 0.35;
+    const s = dir.list.find((st) => st.id === id);
+    if (!s) return;
+    const o = ARTIFACTS[i % ARTIFACTS.length]();
     o.position.copy(at(s.frame, { x: (X * (D1 + z)) / D1, y: (Y * (D1 + z)) / D1, z }));
-    o.userData.size = 1.6 + rand() * 0.6;
-    o.scale.setScalar(o.userData.size);
-    o.rotation.set(rand() * 0.8 - 0.4, rand() * 6, rand() * 0.6 - 0.3);
-    o.userData.spin = (rand() - 0.5) * 0.35;
+    o.userData.size = size;
+    o.scale.setScalar(size);
+    o.rotation.set(...rot);
+    o.userData.spin = spin;
     // Solo alrededor de su parada: desde las paradas vecinas la cámara lo ve en otro punto
     // de la pantalla y puede cruzarse con un título.
     o.userData.on = [s.t - 62, s.end + 44];
@@ -324,17 +310,6 @@ export async function buildDetectar(ctx, scene) {
     },
     light: studioLight(stage),
   };
-}
-
-/** Arco en el plano XZ (para fatLines): de a0 a a1 radianes. */
-function arcPoints(R, a0, a1, n = 96) {
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / n;
-    const b = a0 + ((a1 - a0) * (i + 1)) / n;
-    out.push(Math.cos(a) * R, 0, Math.sin(a) * R, Math.cos(b) * R, 0, Math.sin(b) * R);
-  }
-  return out;
 }
 
 function ringPoints(R, tilt) {

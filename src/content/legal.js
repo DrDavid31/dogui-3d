@@ -58,7 +58,7 @@ export const privacy = (L, { phone } = {}) => ({
           ],
         },
         { h: "Herramientas gratuitas" },
-        "El autodiagnóstico y el selector de paquete se calculan en tu navegador: tus respuestas no se envían a DOGUI, salvo que decidas copiar el resultado al formulario de contacto. La revisión de correo consulta registros DNS públicos del dominio que escribas (no de personas) a través de un servicio DNS público.",
+        "El autodiagnóstico y el selector de servicio se calculan en tu navegador: tus respuestas no se envían a DOGUI, salvo que decidas copiar el resultado al formulario de contacto. La revisión de correo consulta registros DNS públicos del dominio que escribas (no de personas) a través de un servicio DNS público.",
         { h: "Datos sensibles y financieros" },
         "No solicitamos datos personales sensibles (por ejemplo, de salud, origen, creencias u orientación sexual). Te pedimos no incluirlos en tus mensajes. El sitio no recaba datos financieros o patrimoniales; si para contratar un servicio llegaran a requerirse, te pediremos tu consentimiento expreso, como exige el artículo 7 de la LFPDPPP.",
         "Este sitio está dirigido a empresas y profesionales; no recabamos de forma intencional datos de menores de 18 años.",
@@ -221,7 +221,7 @@ export const terms = (L) => ({
       id: "herramientas",
       h: "3. Herramientas gratuitas",
       body: [
-        "El autodiagnóstico, el selector de paquete, la revisión de correo y el checklist son orientativos: no sustituyen una evaluación profesional ni garantizan la seguridad de tu empresa.",
+        "El autodiagnóstico, el selector de servicio, la revisión de correo y el checklist son orientativos: no sustituyen una evaluación profesional ni garantizan la seguridad de tu empresa.",
         "Usa la revisión de correo solo con dominios de tu empresa o que tengas autorización para revisar. Solo consulta registros DNS públicos; no realiza pruebas intrusivas.",
       ],
     },

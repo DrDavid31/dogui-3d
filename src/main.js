@@ -19,6 +19,7 @@ import { collectWindows } from "./mobile-windows.js";
 import { initTopbar } from "./ui/topbar.js";
 import { initCarousels } from "./ui/carousels.js";
 import { initTools } from "./ui/tools.js";
+import { initLang, takeSavedPosition, restoreFlow } from "./ui/lang.js";
 
 const html = document.documentElement;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,7 +45,10 @@ window.matchMedia("(max-width: 900px), (pointer: coarse)").addEventListener("cha
 
 initLeadForm();
 initTools();
+initLang();
 const pointer = initPointer({ motion: !reduceMotion });
+// Punto del recorrido si se llegó desde el selector de idioma.
+const saved = takeSavedPosition();
 
 function startFlow() {
   const mobile3d = !forceFlow && !reduceMotion && small && hasWebGL2();
@@ -66,12 +70,17 @@ function startFlow() {
   initMenu({
     onNavigate: (id, target) => target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }),
   });
+  if (saved) {
+    history.scrollRestoration = "manual";
+    // Tras el primer pintado, con las alturas ya definidas.
+    requestAnimationFrame(() => restoreFlow(saved));
+  }
 }
 
 if (worldMode) {
   import("./world.js").then(async ({ startWorld }) => {
     // false: el navegador no pudo crear el contexto WebGL.
-    if ((await startWorld({ pointer, skipIntro: params.has("nointro") })) === false) startFlow();
+    if ((await startWorld({ pointer, skipIntro: params.has("nointro"), restore: saved })) === false) startFlow();
   });
 } else {
   startFlow();

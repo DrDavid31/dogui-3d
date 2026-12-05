@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import { servicios, metodo, vciso, impacto, spei, forense } from "../../content/content.js";
+import { C } from "../../content/i18n.js";
+
+const { servicios, metodo, vciso, impacto, spei, forense } = C;
 
 // Capítulo 02 · Responder (fondo negro): letras cromadas, pasillo de racks, SOC,
 // números 24/7 · 360 · 90, método, vCISO e impacto + SPEI/SPID.
@@ -53,9 +55,8 @@ export const responder = {
     S("c2-vciso-prob", look(V(X2 + 200, 200, vz - 1400), -4, -6), { drift: [0, 0, -120] });
     S("c2-vciso-d1", look(V(X2, 180, vz - 2800), 0, -4), { drift: [0, 0, -120], hold: 56 });
     S("c2-vciso-d2", look(V(X2, 180, vz - 4200), 0, -4), { drift: [0, 0, -120], hold: 56 });
-    S("c2-vciso-plans", look(V(X2, 180, vz - 5600), 0, -3), { drift: [0, 0, -120], hold: 60 });
-    S("c2-vciso-eco", look(V(X2, 170, vz - 7000), 0, -2), { drift: [0, 0, -120], hold: 60 });
-    const iz = vz - 8500;
+    S("c2-vciso-eco", look(V(X2, 170, vz - 5600), 0, -2), { drift: [0, 0, -120], hold: 60 });
+    const iz = vz - 7100;
     S("c2-impact", look(V(X2, 160, iz), 0, -2), { drift: [0, 0, -120], hold: 56 });
     S("c2-spei", look(V(X2, 160, iz - 1500), 0, -2), { drift: [0, 0, -120], hold: 56 });
     S("c2-spei-2", look(V(X2, 160, iz - 2900), 0, -2), { drift: [0, 0, -120], hold: 60 });
@@ -150,11 +151,6 @@ export const responder = {
       const k = i % 4;
       card(`vciso-d-${i}`, id, { x: row4[k] * 0.98, y: k % 2 ? -12 : 12, z: k % 2 ? 80 : 0, s: 0.92 }, k * 6);
     });
-    [
-      { x: -400, y: 0, z: 40, s: 1 },
-      { x: 0, y: 10, z: -70, s: 1 },
-      { x: 400, y: 0, z: 40, s: 1 },
-    ].forEach((pose, i) => card(`vciso-plan-${i}`, "c2-vciso-plans", pose, i * 8, { y: -200, z: 500, rx: -20, o: 0 }));
     card("vciso-eco", "c2-vciso-eco", { x: 0, y: 0, z: 0, s: 1 }, 0, { z: 500, o: 0 });
 
     // Impacto + SPEI/SPID.

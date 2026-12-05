@@ -66,14 +66,16 @@ export async function buildContacto(ctx, scene) {
 
   await yieldTask();
   // ── Contacto: artefactos tenues al fondo, lejos del formulario ─────────
+  // En los márgenes laterales, a media altura: no quedan bajo la barra superior ni bajo
+  // la navegación de capítulos, y en pantallas 16:10 salen del cuadro (no hay hueco).
   const ct = S("c4-contact");
   const fC = F("c4-contact");
   const bg = new THREE.Group();
   [
-    [-820, 360, 2600],
-    [860, -330, 2900],
-    [900, 380, 3400],
-    [-860, -360, 3100],
+    [-890, 230, 2600],
+    [890, -240, 2900],
+    [910, 220, 3400],
+    [-900, -250, 3100],
   ].forEach(([X, Yy, z], i) => {
     const o = ARTIFACTS[(i + 2) % ARTIFACTS.length]();
     o.position.copy(screenAt(fC, X, Yy, z));

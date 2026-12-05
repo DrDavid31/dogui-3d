@@ -118,10 +118,6 @@ html[data-tone="dark"] {
   min-height: 210px;
 }
 
-.is-world .is-world-ch .card--plan {
-  width: 320px;
-}
-
 .is-world .is-world-ch .card--product {
   width: 290px;
   min-height: 250px;
@@ -131,15 +127,6 @@ html[data-tone="dark"] {
   width: 400px;
 }
 
-.is-world .is-world-ch .card--focus {
-  width: 380px;
-}
-
-.is-world .is-world-ch .card--package {
-  width: 250px;
-  min-height: 300px;
-}
-
 .is-world .is-world-ch .card--summary {
   width: 320px;
 }
@@ -147,6 +134,18 @@ html[data-tone="dark"] {
 .is-world .is-world-ch .card--course {
   width: 230px;
   min-height: 150px;
+}
+
+/* CIDSI: las 16 áreas en parrillas de 4 × 2 (tarjetas compactas, misma altura). */
+.is-world .is-world-ch .card--area {
+  width: 270px;
+  min-height: 178px;
+  gap: 8px;
+  padding: 20px;
+}
+
+.is-world .is-world-ch .card--area .card__title {
+  font-size: 18px;
 }
 
 .is-world .is-world-ch .map__item {
@@ -540,6 +539,14 @@ html[data-tone="dark"] {
   translate: -50% -50%;
 }
 
+/* En pantallas bajas (laptops al 125 %, 1366×657…) el panel se ajusta al espacio entre
+   la barra superior y la navegación de capítulos: ui/fit-contact.js calcula la escala
+   (--fit), el centro (--cy) y el alto máximo del formulario (--form-max). */
+.is-world .is-world-ch .contact-panel[data-fit] {
+  top: var(--cy, 52%);
+  scale: var(--fit, 1);
+}
+
 .is-world .is-world-ch .contact-panel.is-on {
   pointer-events: auto;
 }
@@ -560,7 +567,7 @@ html[data-tone="dark"] {
    borde el scroll sigue a la página. No usar overscroll-behavior: contain aquí: con el
    cursor sobre el formulario, la página se queda atascada y no se llega a lo que sigue. */
 .is-world .is-world-ch .contact-panel .lead-form {
-  max-height: calc(100svh - 150px);
+  max-height: var(--form-max, calc(100svh - 150px));
   overflow-y: auto;
   scrollbar-width: thin;
   /* Sombra en el borde inferior o superior solo cuando queda contenido por ver. */
@@ -597,5 +604,77 @@ html[data-tone="dark"] {
   .is-world .is-world-ch .contact-panel .lead-form select {
     min-height: 38px;
     padding-block: 7px;
+  }
+
+  /* Versión compacta: mismo contenido, menos aire, para que la escala no baje tanto. */
+  .is-world .is-world-ch .contact-panel {
+    gap: clamp(24px, 3vw, 44px);
+  }
+
+  .is-world .is-world-ch .contact-panel .contact__copy {
+    gap: 12px;
+  }
+
+  .is-world .is-world-ch .contact-panel .h-section {
+    font-size: clamp(30px, 5.4vh, 42px);
+  }
+
+  .is-world .is-world-ch .contact-panel .lede {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .is-world .is-world-ch .contact-panel .contact__details {
+    margin-top: 6px;
+  }
+
+  .is-world .is-world-ch .contact-panel .incident {
+    gap: 8px;
+    margin-top: 6px;
+    padding: 12px 14px;
+  }
+
+  .is-world .is-world-ch .contact-panel .incident__title {
+    font-size: 16px;
+  }
+
+  .is-world .is-world-ch .contact-panel .incident p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .is-world .is-world-ch .contact-panel .lead-form {
+    padding: 18px 20px;
+    gap: 8px 14px;
+  }
+
+  .is-world .is-world-ch .contact-panel .lead-form label:not(.check) {
+    gap: 4px;
+  }
+
+  .is-world .is-world-ch .contact-panel .lead-form input:not([type="checkbox"]),
+  .is-world .is-world-ch .contact-panel .lead-form select {
+    min-height: 36px;
+    padding-block: 6px;
+  }
+
+  .is-world .is-world-ch .contact-panel .lead-form textarea {
+    min-height: 46px;
+    height: 46px;
+    padding-block: 8px;
+  }
+
+  .is-world .is-world-ch .contact-panel .lead-form label.check {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .is-world .is-world-ch .contact-panel .form-note {
+    font-size: 12px;
+  }
+
+  .is-world .is-world-ch .contact-panel .form-privacy {
+    font-size: 11px;
+    line-height: 1.45;
   }
 }

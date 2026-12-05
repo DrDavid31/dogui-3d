@@ -14,10 +14,18 @@ import "./styles/extras.css";
 
 import { initMenu } from "./ui/menu.js";
 import { initTopbar } from "./ui/topbar.js";
+import { initLang, takeSavedPosition, restoreFlow } from "./ui/lang.js";
 
 document.documentElement.classList.add("is-flow", "is-page");
 initMenu({ onNavigate: (id, target) => target.scrollIntoView({ behavior: "smooth", block: "start" }) });
 initTopbar();
+initLang();
+// Misma sección si se llegó desde el selector de idioma.
+const saved = takeSavedPosition();
+if (saved) {
+  history.scrollRestoration = "manual";
+  requestAnimationFrame(() => restoreFlow(saved));
+}
 
 // Medición del sitio: el usuario puede desactivarla (se recuerda en este navegador).
 // client-integrations.js no envía eventos si está desactivada o si el navegador
@@ -35,10 +43,12 @@ if (box) {
       return false;
     }
   };
+  // Textos en el idioma de la página (render.js los deja en data-*).
+  const T = box.dataset;
   const render = () => {
     const off = read() || signal;
-    state.textContent = off ? (signal && !read() ? "desactivada por la configuración de tu navegador" : "desactivada") : "activa";
-    btn.textContent = off ? "Activar medición" : "Desactivar medición";
+    state.textContent = off ? (signal && !read() ? T.blocked : T.off) : T.on;
+    btn.textContent = off ? T.enable : T.disable;
     btn.hidden = signal;
   };
   btn.addEventListener("click", () => {
